@@ -200,6 +200,13 @@
   .mur-meta { margin-top: 6px; font-family: 'Inter', sans-serif; font-size: 13px; color: var(--ink-soft); }
   .mur-meta a { color: var(--indigo); border-bottom: 1px solid rgba(59, 74, 107, 0.35); }
   .mur-x { margin: 10px 0 0; font-size: 15px; line-height: 1.6; white-space: pre-line; }
+  /* Masterklasslar (/masterklass ro'yxati) */
+  .mk-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 12px; }
+  .mk-bar a.btn { text-decoration: none; }
+  .mk-q { width: 100%; font-family: 'Inter', sans-serif; font-size: 15px; padding: 11px 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; color: var(--ink); outline: none; margin: 0 0 12px; }
+  .mk-q:focus { border-color: var(--indigo); }
+  .mk-link { font-family: 'Inter', sans-serif; font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; }
+  .mk-link code { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 6px; }
 </style>
 </head>
 <body>
@@ -239,6 +246,18 @@
         <div class="lbl"><span id="chartFrom"></span><span>kunlik o'qilganlar, oxirgi 30 kun</span><span id="chartTo"></span></div>
       </div>
       <div class="err" id="statsErr" style="display:none;margin-top:14px"></div>
+    </section>
+
+    <section id="mkSec">
+      <h2>Masterklasslar <small id="mkCount"></small></h2>
+      <p class="mk-link">Ro'yxatdan o'tish linki: <code>jahongirzoxidov.uz/masterklass</code></p>
+      <div class="mk-bar">
+        <a class="btn" href="/masterklass" target="_blank" rel="noopener">Ro'yxat sahifasini ochish</a>
+        <button class="btn" id="mkCsv" type="button">Excel (CSV)</button>
+        <a class="btn" href="/masterklass/royxat" target="_blank" rel="noopener">Batafsil ro'yxat →</a>
+      </div>
+      <input class="mk-q" id="mkQidir" type="text" placeholder="Ism, telefon yoki kasb bo'yicha qidirish" autocomplete="off">
+      <div id="mkList"><div class="empty">Yuklanmoqda…</div></div>
     </section>
 
     <section>
@@ -480,6 +499,43 @@
       .catch(e => { document.getElementById('murList').innerHTML = '<div class="empty">Murojaatlar olinmadi: ' + esc(e.message) + '</div>'; });
   }
 
+  /* ---------- masterklasslar ---------- */
+  let mk = { items: [], maydonlar: [], tadbir: '' };
+  function telKor(t) { t = String(t || ''); return '+998 ' + t.slice(0, 2) + ' ' + t.slice(2, 5) + ' ' + t.slice(5, 7) + ' ' + t.slice(7); }
+  function renderMk() {
+    const box = document.getElementById('mkList');
+    const all = mk.items || [];
+    document.getElementById('mkCount').textContent = (mk.tadbir ? mk.tadbir + ' · ' : '') + all.length + ' kishi';
+    const f = document.getElementById('mkQidir').value.trim().toLowerCase();
+    const fd = f.replace(/\s/g, '');
+    const rows = all.filter(m => !f || [m.ism, m.kasb].join(' ').toLowerCase().includes(f) || (fd && String(m.tel).includes(fd)));
+    if (!all.length) { box.innerHTML = '<div class="empty">Hozircha hech kim ro\'yxatdan o\'tmagan.</div>'; return; }
+    if (!rows.length) { box.innerHTML = '<div class="empty">Topilmadi.</div>'; return; }
+    box.innerHTML = '<div class="mur-list">' + rows.map((m, i) => `
+      <div class="mur">
+        <div class="mur-h"><b>${esc(m.ism)}</b>${m.yosh ? '<span>' + esc(m.yosh) + ' yosh</span>' : ''}<span class="mur-vaqt">${vaqt(m.at)}</span></div>
+        <div class="mur-meta"><a href="tel:+998${esc(m.tel)}">${esc(telKor(m.tel))}</a>${m.kasb ? ' · ' + esc(m.kasb) : ''}${m.src ? ' · qayerdan: ' + esc(manbaNom(m.src, mk.manbalar)) : ''}</div>
+      </div>`).join('') + '</div>';
+  }
+  function mkCsv() {
+    const cols = (mk.maydonlar || []).map(f => f.k);
+    const q = v => { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const head = ['Sana'].concat((mk.maydonlar || []).map(f => f.s)).concat(['Saytga qayerdan kelgan']);
+    const rows = [head.map(q).join(';')].concat((mk.items || []).map(m =>
+      [vaqt(m.at)].concat(cols.map(k => k === 'tel' ? telKor(m.tel) : m[k])).concat([manbaNom(m.src, mk.manbalar)]).map(q).join(';')));
+    const blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'masterklass-' + (mk.tadbir || 'royxat') + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function loadMk() {
+    api('/api/masterklass?royxat=1')
+      .then(d => { mk = d || { items: [] }; renderMk(); })
+      .catch(e => { document.getElementById('mkList').innerHTML = '<div class="empty">Ro\'yxat olinmadi: ' + esc(e.message) + '</div>'; });
+  }
+  document.getElementById('mkQidir').addEventListener('input', renderMk);
+  document.getElementById('mkCsv').addEventListener('click', mkCsv);
+
   /* ---------- o'qish chuqurligi ---------- */
   let cqOpen = '';
   function foiz(a, b) { return b ? Math.round(a / b * 100) : 0; }
@@ -592,6 +648,7 @@
       renderManba();
       renderEssays();
       renderPrograms(p);
+      loadMk();
       loadMur();
       loadQor();
       loadChuq();
