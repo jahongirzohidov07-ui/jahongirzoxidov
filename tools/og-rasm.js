@@ -56,7 +56,8 @@ const jobs = [
   { name: 'kitoblar', kicker: "Kitoblar", title: "O'qigan kitoblarim", sub: `2010-yildan beri ${kitobSoni} ta kitob: har biriga qo'ygan bahom va taqrizlarim`, size: 92 },
   { name: 'yozgan-kitoblarim', kicker: 'Muallif', title: 'Yozgan kitoblarim', sub: "Ingliz tilini o'rganish va IELTS'ga tayyorlanish bo'yicha kitoblar", size: 92 },
   { name: 'chiqishlar', kicker: 'Podkast va suhbatlar', title: 'Chiqishlarim', sub: "Zed Avlod podkasti va Jony Academy videolaridagi suhbatlarim", size: 96 },
-  { name: 'dasturlar', kicker: 'Dasturlar', title: 'Shogirdlik dasturi va TTP: Ustozlik Psixologiyasi', sub: 'Bilim va tajribamni ulashadigan dasturlar. Ariza qoldirish', size: 74 }
+  { name: 'dasturlar', kicker: 'Dasturlar', title: 'Shogirdlik dasturi va TTP: Ustozlik Psixologiyasi', sub: 'Bilim va tajribamni ulashadigan dasturlar. Ariza qoldirish', size: 74 },
+  { name: 'masterklass', kicker: 'Masterklass · 2027', title: "Maqsad qo'yish masterklassi", sub: "Ro'yxatdan o'ting: sana, vaqt va joyni sizga xabar qilaman", size: 92 }
 ];
 essays.filter(e => !e.draft).forEach(e => {
   const n = String(e.raqam || e.folio);

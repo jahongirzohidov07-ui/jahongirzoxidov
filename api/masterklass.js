@@ -1,0 +1,188 @@
+'use strict';
+/* Maqsad qo'yish masterklassi: ro'yxatdan o'tish (/masterklass).
+
+   Ochiq:
+   GET  /api/masterklass               -> {tadbir, maydonlar, kanal}
+   POST /api/masterklass {ism, tel, yosh, kasb, joy, telegram, oldin, maqsad, soha, qayerdan, kutish, website, src}
+        -> {ok, ism, yangi, kanal}   Telefon raqami bo'yicha: qayta yuborilsa yozuv yangilanadi.
+        Yangi ro'yxatda muallifga Telegram'da xabar boradi (bot ulangan bo'lsa).
+
+   Faqat PIN bilan (x-admin-pin):
+   GET    /api/masterklass?royxat=1     -> {items (yangisi tepada), maydonlar, sanoq}
+   DELETE /api/masterklass?tel=901234567
+
+   Redis:
+     masterklass:{TADBIR}  HASH  tel (9 raqam) -> JSON {tel, at, yangilandi, ...maydonlar, src}
+     mkrl:{ip}             ro'yxat cheklovi */
+
+const { configured, redis } = require('./_lib/redis');
+const { clientIp, readJson, send, checkPin } = require('./_lib/util');
+const { NOMLAR, manba } = require('./_lib/manba');
+
+const TADBIR = '2027';
+const KEY = 'masterklass:' + TADBIR;
+const KANAL = 'https://t.me/+n2NtmI7ltKszNmVi';
+const LIMIT = 6;     /* bitta IP dan ... */
+const WINDOW = 600;  /* ... 10 daqiqada */
+
+const MAYDONLAR = [
+  { k: 'ism', s: 'Ism, familiya', tur: 'matn', majburiy: true, max: 60, ph: 'Masalan: Aziza Karimova' },
+  { k: 'tel', s: 'Telefon raqamingiz', tur: 'tel', majburiy: true },
+  { k: 'yosh', s: 'Yoshingiz', tur: 'son', majburiy: true, min: 10, max: 90 },
+  { k: 'kasb', s: 'Kasbingiz yoki nima bilan bandsiz', tur: 'matn', majburiy: true, max: 80, ph: "Masalan: ingliz tili o'qituvchisi, talaba" },
+  { k: 'joy', s: 'Qayerda yashaysiz', tur: 'matn', majburiy: true, max: 60, ph: 'Shahar yoki tuman' },
+  { k: 'telegram', s: 'Telegram (ixtiyoriy)', tur: 'matn', max: 40, ph: '@username' },
+  { k: 'oldin', s: "Oldin maqsad qo'yish masterklassimga qatnashganmisiz?", tur: 'variant', majburiy: true,
+    v: ["Yo'q, birinchi marta", 'Ha, bir marta', 'Ha, bir necha marta'] },
+  { k: 'maqsad', s: '2026-yil uchun maqsadlaringizni yozganmidingiz?', tur: 'variant', majburiy: true,
+    v: ["Yo'q, yozmaganman", "O'ylaganman, lekin yozmaganman", 'Yozganman, kamini bajardim', "Yozganman, ko'pini bajardim"] },
+  { k: 'soha', s: "2027-yilda qaysi sohada eng katta o'zgarish xohlaysiz?", tur: 'variant', majburiy: true,
+    v: ['Ish va karyera', 'Pul va moliya', "Sog'liq va sport", 'Oila va munosabatlar', "Ilm va o'qish", 'Ruhiy va diniy hayot'] },
+  { k: 'qayerdan', s: 'Masterklass haqida qayerdan eshitdingiz?', tur: 'variant', majburiy: true,
+    v: ['Instagram', 'Telegram', "Do'stim yoki tanishim aytdi", 'Boshqa'] },
+  { k: 'kutish', s: 'Masterklassdan nima kutasiz? (ixtiyoriy)', tur: 'matn', max: 600, q: 3 }
+];
+
+function clean(s, max) {
+  return String(s == null ? '' : s)
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩]/g, '')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, max);
+}
+function parse(v) { try { return JSON.parse(v); } catch (e) { return null; } }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+/* +998 90 123 45 67 -> 901234567 */
+function telTozala(t) {
+  const r = String(t || '').replace(/\D/g, '');
+  const x = r.length === 12 && r.indexOf('998') === 0 ? r.slice(3) : r;
+  return /^\d{9}$/.test(x) ? x : '';
+}
+
+function tekshir(b) {
+  const out = {};
+  for (const f of MAYDONLAR) {
+    const nom = f.s.replace(/ \(ixtiyoriy\)$/, '').replace(/\?$/, '');
+    let v = b[f.k];
+    if (f.tur === 'tel') {
+      v = telTozala(v);
+      if (!v) return { xato: "Telefon raqamini to'liq yozing (9 ta raqam)" };
+    } else if (f.tur === 'son') {
+      const x = Number(String(v == null ? '' : v).trim());
+      if (!Number.isInteger(x) || x < f.min || x > f.max) return { xato: nom + ": to'g'ri son yozing" };
+      v = x;
+    } else if (f.tur === 'variant') {
+      v = String(v || '');
+      if (f.v.indexOf(v) < 0) {
+        if (f.majburiy) return { xato: nom + ': bittasini belgilang' };
+        v = '';
+      }
+    } else {
+      v = clean(v, f.max || 200);
+      if (!f.q) v = v.replace(/\n/g, ' ');
+      if (f.majburiy && v.length < 2) return { xato: nom + ': yozing' };
+    }
+    out[f.k] = v;
+  }
+  if (out.telegram && !/^@?[A-Za-z0-9_]{4,32}$/.test(out.telegram)) return { xato: "Telegram: @username ko'rinishida yozing yoki bo'sh qoldiring" };
+  if (out.telegram && out.telegram[0] !== '@') out.telegram = '@' + out.telegram;
+  return { p: out };
+}
+
+async function notify(m, jami) {
+  if (!process.env.TELEGRAM_BOT_TOKEN) return { skipped: 'token' };
+  const owner = process.env.TG_OWNER_ID || (await redis('GET', 'mgr:owner'));
+  if (!owner) return { skipped: 'owner' };
+  const tg = require('./_bot/tg');
+  const t = m.tel;
+  const lines = [
+    "🎯 <b>Masterklass: yangi ro'yxat</b> (jami " + jami + ' ta)',
+    '',
+    '<b>' + esc(m.ism) + '</b>, ' + m.yosh + ' yosh',
+    '+998 ' + t.slice(0, 2) + ' ' + t.slice(2, 5) + ' ' + t.slice(5, 7) + ' ' + t.slice(7) + (m.telegram ? ' · ' + esc(m.telegram) : ''),
+    esc(m.kasb) + ' · ' + esc(m.joy),
+    '',
+    '<b>Soha:</b> ' + esc(m.soha),
+    '<b>2026 maqsadi:</b> ' + esc(m.maqsad),
+    '<b>Oldin:</b> ' + esc(m.oldin),
+    '<b>Qayerdan:</b> ' + esc(m.qayerdan)
+  ];
+  if (m.kutish) lines.push('', esc(m.kutish.slice(0, 600)));
+  await tg.send(owner, lines.join('\n'), { parse_mode: 'HTML' });
+  return { sent: true };
+}
+
+module.exports = async (req, res) => {
+  const q = req.query || {};
+
+  if (req.method === 'GET' && !q.royxat) {
+    return send(res, 200, { tadbir: TADBIR, maydonlar: MAYDONLAR, kanal: KANAL });
+  }
+
+  if (!configured()) return send(res, 503, { error: 'Baza ulanmagan' });
+
+  if (req.method === 'GET') {
+    const auth = await checkPin(req);
+    if (!auth.ok) return send(res, auth.locked ? 429 : 401, { error: auth.reason });
+    try {
+      const flat = (await redis('HGETALL', KEY)) || [];
+      const items = [];
+      for (let i = 1; i < flat.length; i += 2) { const o = parse(flat[i]); if (o) items.push(o); }
+      items.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+      const sanoq = {};
+      MAYDONLAR.filter(f => f.tur === 'variant').forEach(f => {
+        sanoq[f.k] = f.v.map(v => ({ v, n: items.filter(x => x[f.k] === v).length }));
+      });
+      return send(res, 200, { tadbir: TADBIR, items, maydonlar: MAYDONLAR, sanoq, manbalar: NOMLAR });
+    } catch (e) { return send(res, 500, { error: 'redis' }); }
+  }
+
+  if (req.method === 'DELETE') {
+    const auth = await checkPin(req);
+    if (!auth.ok) return send(res, auth.locked ? 429 : 401, { error: auth.reason });
+    const tel = telTozala(q.tel);
+    if (!tel) return send(res, 400, { error: 'tel' });
+    try {
+      const n = await redis('HDEL', KEY, tel);
+      return send(res, 200, { ok: true, ochirildi: Number(n) || 0 });
+    } catch (e) { return send(res, 500, { error: 'redis' }); }
+  }
+
+  if (req.method === 'POST') {
+    const b = await readJson(req);
+    if (b.website) return send(res, 200, { ok: true, kanal: KANAL });   /* bot to'ldirgan yashirin maydon */
+    const t = tekshir(b);
+    if (t.xato) return send(res, 400, { error: t.xato });
+
+    try {
+      const rl = 'mkrl:' + clientIp(req);
+      const n = Number(await redis('INCR', rl)) || 0;
+      if (n === 1) await redis('EXPIRE', rl, WINDOW);
+      if (n > LIMIT) return send(res, 429, { error: "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring" });
+
+      const eski = parse(await redis('HGET', KEY, t.p.tel));
+      const now = new Date().toISOString();
+      const m = Object.assign({}, t.p, {
+        at: eski && eski.at ? eski.at : now,
+        yangilandi: eski ? now : '',
+        src: eski && eski.src ? eski.src : manba(b.src)
+      });
+      await redis('HSET', KEY, m.tel, JSON.stringify(m));
+      if (!eski) {
+        const jami = Number(await redis('HLEN', KEY)) || 1;
+        /* Telegram xabari javobni sekinlashtirmasin: ko'pi bilan 3 soniya kutamiz */
+        await Promise.race([
+          notify(m, jami).catch(() => null),
+          new Promise(r => setTimeout(r, 3000))
+        ]);
+      }
+      return send(res, 200, { ok: true, ism: m.ism, yangi: !eski, kanal: KANAL });
+    } catch (e) { return send(res, 500, { error: 'redis' }); }
+  }
+
+  res.setHeader('Allow', 'GET, POST, DELETE');
+  return send(res, 405, { error: 'method' });
+};

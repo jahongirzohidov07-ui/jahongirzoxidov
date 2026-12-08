@@ -12,6 +12,19 @@
       ]
     },
     {
+      "source": "/masterklass/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
       "source": "/(admin|slayd|skript)",
       "headers": [
         {
@@ -86,6 +99,10 @@
     {
       "source": "/shogirdlar/:p+",
       "destination": "/shogirdlar"
+    },
+    {
+      "source": "/masterklass/:p+",
+      "destination": "/masterklass"
     }
   ]
 }
