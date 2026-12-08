@@ -367,9 +367,12 @@
         var p = a.p || {};
         var bir = [p.yosh !== '' && p.yosh != null ? p.yosh + ' yosh' : '', p.band, p.kasb ? p.kasb + (p.joy ? ' (' + p.joy + ')' : '') : '', p.staj, p.oila, p.farzand !== '' && p.farzand != null ? 'farzandi: ' + p.farzand : '', p.tel ? '+998 ' + p.tel : '']
           .filter(Boolean).join(' · ');
+        var ikki = [p.kelish ? 'Keldi: ' + p.kelish : '', p.vaqt ? 'Darsdan tashqari: ' + p.vaqt + ' / hafta' : '',
+          p.xalaqit ? 'Xalaqit: ' + p.xalaqit + (p.xalaqit_izoh ? ' (' + p.xalaqit_izoh + ')' : '') : ''].filter(Boolean).join(' · ');
         app.appendChild(el('div', { cls: 'card' }, [
           el('div', { cls: 'top' }, [el('div', { cls: 'qt', text: a.ism + '  ·  ' + a.ball + ' / ' + o.maks + ' ball' }), del]),
           el('div', { cls: 'mut', text: a.kun + (bir ? ' · ' + bir : '') }),
+          ikki ? el('div', { cls: 'mut', text: ikki }) : null,
           p.kutish ? el('div', { cls: 'jav' }, [el('b', { text: 'Dasturdan kutishi: ' }), el('span', { text: p.kutish })]) : null
         ]));
       });

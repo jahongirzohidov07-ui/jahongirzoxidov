@@ -115,6 +115,10 @@ const PROFIL = [
   { k: 'staj', tur: 'variant', s: "Shu sohada qancha vaqtdan beri ishlaysiz yoki o'qiysiz?", majburiy: true, v: ['1 yildan kam', '1-3 yil', '3-5 yil', "5 yildan ko'p"] },
   { k: 'oila', tur: 'variant', s: 'Oilaviy holatingiz', majburiy: true, v: ['Oilasiz', 'Oilali'] },
   { k: 'farzand', tur: 'son', s: 'Farzandlaringiz soni', min: 0, max: 20, izoh: "Farzandingiz bo'lmasa, 0 deb yozing" },
+  { k: 'kelish', tur: 'variant', s: 'Dasturga qanday keldingiz?', majburiy: true, v: ['O\'zim xohladim', 'Rahbarim tavsiya qildi', "Do'stim chaqirdi", 'Majburiy edi'] },
+  { k: 'vaqt', tur: 'variant', s: 'Darsdan tashqari haftasiga qancha vaqt ajrata olasiz?', majburiy: true, v: ['1 soatdan kam', '1-3 soat', '3-5 soat', "5 soatdan ko'p"] },
+  { k: 'xalaqit', tur: 'variant', s: 'Darsga kelishingizga nima xalaqit berishi mumkin?', majburiy: true, v: ['Hech narsa xalaqit bermaydi', 'Yakshanba kuni bandman', 'Uzoqda yashayman', "Ishim yoki o'qishim ko'p", 'Boshqa sabab'] },
+  { k: 'xalaqit_izoh', tur: 'matn', s: "Boshqa sabab bo'lsa yoki batafsil yozmoqchi bo'lsangiz:", max: 200 },
   { k: 'kutish', tur: 'matn', s: 'Shogirdlik dasturidan nimani kutasiz? Bir-ikki gap bilan yozing', majburiy: true, minSoz: 7, max: 400, q: 2,
     izoh: "Kamida 7 ta so'z. Masalan: «Pulimni to'g'ri boshqarishni va o'z sohamda blog ochishni o'rganmoqchiman»" }
 ];
