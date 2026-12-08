@@ -84,8 +84,8 @@
       "destination": "/api/sitemap"
     },
     {
-      "source": "/shogirdlar/:p*",
-      "destination": "/shogirdlar.html"
+      "source": "/shogirdlar/:p+",
+      "destination": "/shogirdlar"
     }
   ]
 }
