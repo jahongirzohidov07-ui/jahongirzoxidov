@@ -115,7 +115,8 @@ const PROFIL = [
   { k: 'staj', tur: 'variant', s: "Shu sohada qancha vaqtdan beri ishlaysiz yoki o'qiysiz?", majburiy: true, v: ['1 yildan kam', '1-3 yil', '3-5 yil', "5 yildan ko'p"] },
   { k: 'oila', tur: 'variant', s: 'Oilaviy holatingiz', majburiy: true, v: ['Oilasiz', 'Oilali'] },
   { k: 'farzand', tur: 'son', s: 'Farzandlaringiz soni', min: 0, max: 20, izoh: "Farzandingiz bo'lmasa, 0 deb yozing" },
-  { k: 'kutish', tur: 'matn', s: 'Shogirdlik dasturidan nimani kutasiz? Bir-ikki gap bilan yozing', max: 400, q: 2 }
+  { k: 'kutish', tur: 'matn', s: 'Shogirdlik dasturidan nimani kutasiz? Bir-ikki gap bilan yozing', majburiy: true, minSoz: 7, max: 400, q: 2,
+    izoh: "Kamida 7 ta so'z. Masalan: «Pulimni to'g'ri boshqarishni va o'z sohamda blog ochishni o'rganmoqchiman»" }
 ];
 
 function topTest(d, n) {

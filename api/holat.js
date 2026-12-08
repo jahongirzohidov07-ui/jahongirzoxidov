@@ -73,6 +73,9 @@ function profilTekshir(pXom) {
       v = clean(v, f.max || 200);
       if (f.k === 'ism') v = v.replace(/\n/g, ' ');
       if (f.majburiy && v.length < 2) return { xato: f.s.replace(/[:?].*$/, '') + ': yozing' };
+      if (f.minSoz && v.split(/\s+/).filter(Boolean).length < f.minSoz) {
+        return { xato: f.s.replace(/[:?].*$/, '') + ": kamida " + f.minSoz + " ta so'z yozing" };
+      }
     }
     out[f.k] = v;
   }

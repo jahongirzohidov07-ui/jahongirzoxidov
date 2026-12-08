@@ -151,6 +151,15 @@
             : el('input', { id: id, type: f.tur === 'tel' ? 'tel' : 'text', inputmode: f.tur === 'son' || f.tur === 'tel' ? 'numeric' : 'text', placeholder: f.ph || '', autocomplete: f.k === 'ism' ? 'name' : (f.tur === 'tel' ? 'tel' : 'off') });
           inp.addEventListener('input', function () { qiymat[f.k] = inp.value; });
           box.appendChild(inp);
+          if (f.minSoz) {
+            var sanoq = el('div', { cls: 'mut', style: 'margin-top:6px;text-align:right', text: "0 / " + f.minSoz + " so'z" });
+            inp.addEventListener('input', function () {
+              var c = inp.value.split(/\s+/).filter(Boolean).length;
+              sanoq.textContent = c + ' / ' + f.minSoz + " so'z";
+              sanoq.style.color = c >= f.minSoz ? 'var(--ok)' : '';
+            });
+            box.appendChild(sanoq);
+          }
         }
         if (f.izoh) box.appendChild(el('div', { cls: 'mut', text: f.izoh, style: 'margin-top:6px' }));
         forma.appendChild(box);
