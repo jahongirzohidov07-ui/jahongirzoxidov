@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Shogirdlar · Jahongir Zoxidov</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%233B4A6B'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23EDE7D9' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#EDE7D9; --card:#F8F4EA; --ink:#262019; --soft:#55503F; --mut:#857D69; --indigo:#3B4A6B; --rule:#D6CCB5; --ok:#4E7A4A; --err:#A8442A; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 22px 16px 60px; }
+  h1 { font-family: Literata, Georgia, serif; font-weight: 600; font-size: 28px; line-height: 1.2; margin: 4px 0 6px; }
+  h2 { font-family: Literata, Georgia, serif; font-weight: 600; font-size: 20px; margin: 26px 0 10px; }
+  .k { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); font-weight: 600; }
+  .mut { color: var(--mut); font-size: 14px; }
+  .izoh { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; color: var(--soft); font-size: 15px; margin: 14px 0 18px; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; margin: 0 0 14px; }
+  .qh { display: flex; gap: 10px; align-items: flex-start; }
+  .qn { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .qb { flex: 1; min-width: 0; }
+  .qt { font-weight: 600; margin: 2px 0 8px; }
+  .qism + .qism { margin-top: 16px; }
+  label.f { display: block; font-weight: 600; margin: 0 0 6px; }
+  input[type=text], input[type=tel], textarea { width: 100%; font: inherit; color: inherit; background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; }
+  textarea { resize: vertical; min-height: 64px; }
+  input:focus, textarea:focus { outline: 2px solid var(--indigo); outline-offset: 1px; border-color: transparent; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; }
+  .row > span { flex: 0 0 22px; color: var(--mut); font-size: 14px; }
+  .jrow { border-left: 3px solid var(--rule); padding-left: 10px; margin: 0 0 12px; }
+  .jrow input { margin: 0 0 6px; }
+  .foiz { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+  .foiz > span:first-child { flex: 1; font-size: 15px; }
+  .foiz input { width: 110px; flex: 0 0 110px; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; margin: 0 0 8px; cursor: pointer; }
+  .opt input { margin: 4px 0 0; accent-color: var(--indigo); width: 18px; height: 18px; flex: 0 0 18px; }
+  .opt:has(input:checked) { border-color: var(--indigo); box-shadow: inset 0 0 0 1px var(--indigo); }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 14px 18px; background: var(--indigo); color: #fff; cursor: pointer; }
+  button[disabled] { opacity: .6; cursor: default; }
+  button.ikkinchi { background: transparent; color: var(--indigo); border: 1px solid var(--indigo); padding: 8px 12px; font-size: 14px; }
+  .xato { color: var(--err); font-weight: 600; min-height: 22px; margin: 10px 0; }
+  .tayyor { text-align: center; padding: 40px 10px; }
+  .tayyor .belgi { width: 64px; height: 64px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 34px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+  .hp { position: absolute; left: -9999px; }
+  a { color: var(--indigo); }
+  .test-link { display: block; text-decoration: none; color: inherit; }
+  .test-link:hover { border-color: var(--indigo); }
+  /* natija */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--mut); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  .bar { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 14px; }
+  .bar .t { flex: 0 0 44%; }
+  .bar .b { flex: 1; height: 10px; background: #fff; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
+  .bar .b i { display: block; height: 100%; background: var(--indigo); }
+  .bar .c { flex: 0 0 64px; text-align: right; color: var(--soft); }
+  .kimlar { font-size: 12.5px; color: var(--mut); margin: -2px 0 8px; }
+  .bolim { display: inline-block; font-size: 12px; font-weight: 600; color: var(--indigo); background: #E3E7F0; border-radius: 4px; padding: 2px 7px; margin: 0 0 6px; }
+  .jav { font-size: 14px; border-top: 1px dashed var(--rule); padding: 6px 0; }
+  .jav b { font-weight: 600; }
+  .bosh { color: var(--mut); font-style: italic; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--rule); background: #fff; max-width: 100%; }
+</style>
+</head>
+<body>
+<main id="app"><p class="mut">Yuklanmoqda...</p></main>
+<script>
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var qism = location.pathname.replace(/\/+$/, '').split('/').slice(2); /* /shogirdlar/... */
+
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k];
+      else if (k === 'cls') e.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function tozala() { while (app.firstChild) app.removeChild(app.firstChild); }
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function pin() { try { return localStorage.getItem('jz_pin') || ''; } catch (e) { return ''; } }
+  function setPin(v) { try { if (v) localStorage.setItem('jz_pin', v); else localStorage.removeItem('jz_pin'); } catch (e) {} }
+
+  /* ---------- Testlar ro'yxati ---------- */
+  function royxatKor() {
+    fetch('/api/holat?royxat=1').then(function (r) { return r.json(); }).then(function (o) {
+      tozala();
+      app.appendChild(el('div', { cls: 'k', text: 'Shogirdlar' }));
+      app.appendChild(el('h1', { text: 'Holat testlari' }));
+      app.appendChild(el('p', { cls: 'mut', text: "Ustozingiz bergan testni tanlang." }));
+      (o.testlar || []).forEach(function (t) {
+        var href = t.d === 'shogirdlik' ? '/shogirdlar/' + t.n : '/shogirdlar/' + t.d + '/' + t.n;
+        app.appendChild(el('a', { cls: 'card test-link', href: href }, [
+          el('div', { cls: 'k', text: t.dastur }),
+          el('div', { cls: 'qt', text: t.nom })
+        ]));
+      });
+    }).catch(function () { tozala(); app.appendChild(el('p', { cls: 'xato', text: "Yuklab bo'lmadi. Internetni tekshirib, sahifani yangilang." })); });
+  }
+
+  /* ---------- Shogird: bir marta ro'yxatdan o'tish, keyin telefon o'zi taniydi ---------- */
+  var LS_SH = 'jz_shogird';
+  function post(body) {
+    return fetch('/api/holat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (o) { if (!r.ok) throw new Error(o.error || 'xato'); return o; }); })
+      .catch(function (e) { throw new Error(e.message && e.message !== 'Failed to fetch' ? e.message : "Internetni tekshirib, qayta urinib ko'ring"); });
+  }
+
+  function shogirdBilan(davom) {
+    var sh = lsGet(LS_SH);
+    if (!sh || !sh.sid) return kirishKor(davom);
+    fetch('/api/holat?sid=' + encodeURIComponent(sh.sid)).then(function (r) {
+      if (r.status === 404) { lsSet(LS_SH, null); return kirishKor(davom); }
+      return r.json().then(function (o) { if (o && o.ism) { sh.ism = o.ism; lsSet(LS_SH, sh); } davom(sh); });
+    }).catch(function () { davom(sh); });
+  }
+
+  function kirishKor(davom) {
+    fetch('/api/holat?profil=1').then(function (r) { return r.json(); }).then(function (o) {
+      var maydon = o.maydonlar || [];
+      var qiymat = {};
+      tozala(); window.scrollTo(0, 0);
+      app.appendChild(el('div', { cls: 'k', text: 'Shogirdlar' }));
+      app.appendChild(el('h1', { text: "Ro'yxatdan o'tish" }));
+      app.appendChild(el('p', { cls: 'mut', text: "Bu ma'lumotlarni faqat bir marta to'ldirasiz. Keyingi testlarda telefoningiz sizni o'zi taniydi." }));
+
+      var hp = el('input', { type: 'text', cls: 'hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
+      var forma = el('div', {});
+      maydon.forEach(function (f) {
+        var id = 'p-' + f.k, box = el('div', { cls: 'card' });
+        box.appendChild(el('label', { cls: 'f', for: id, text: f.s + (f.majburiy ? '' : ' (ixtiyoriy)') }));
+        if (f.tur === 'variant') {
+          f.v.forEach(function (txt) {
+            var rb = el('input', { type: 'radio', name: id, value: txt });
+            rb.addEventListener('change', function () { qiymat[f.k] = txt; });
+            box.appendChild(el('label', { cls: 'opt' }, [rb, el('span', { text: txt })]));
+          });
+        } else {
+          var inp = f.q ? el('textarea', { id: id, rows: String(f.q + 1) })
+            : el('input', { id: id, type: f.tur === 'tel' ? 'tel' : 'text', inputmode: f.tur === 'son' || f.tur === 'tel' ? 'numeric' : 'text', placeholder: f.ph || '', autocomplete: f.k === 'ism' ? 'name' : (f.tur === 'tel' ? 'tel' : 'off') });
+          inp.addEventListener('input', function () { qiymat[f.k] = inp.value; });
+          box.appendChild(inp);
+        }
+        if (f.izoh) box.appendChild(el('div', { cls: 'mut', text: f.izoh, style: 'margin-top:6px' }));
+        forma.appendChild(box);
+      });
+      var xato = el('div', { cls: 'xato', role: 'alert' });
+      var btn = el('button', { type: 'button', text: 'Davom etish' });
+      btn.addEventListener('click', function () {
+        xato.textContent = ''; btn.disabled = true;
+        post({ amal: 'royxat', p: qiymat, website: hp.value }).then(function (o) {
+          lsSet(LS_SH, { sid: o.sid, ism: o.ism }); davom({ sid: o.sid, ism: o.ism });
+        }).catch(function (e) { btn.disabled = false; xato.textContent = e.message; });
+      });
+
+      /* boshqa telefondan kirish */
+      var tel = el('input', { type: 'tel', inputmode: 'numeric', placeholder: '90 123 45 67', autocomplete: 'tel' });
+      var x2 = el('div', { cls: 'xato', role: 'alert' });
+      var b2 = el('button', { type: 'button', cls: 'ikkinchi', text: 'Kirish' });
+      b2.addEventListener('click', function () {
+        x2.textContent = ''; b2.disabled = true;
+        post({ amal: 'kirish', tel: tel.value }).then(function (o) {
+          lsSet(LS_SH, { sid: o.sid, ism: o.ism }); davom({ sid: o.sid, ism: o.ism });
+        }).catch(function (e) { b2.disabled = false; x2.textContent = e.message; });
+      });
+      app.appendChild(el('div', { cls: 'card' }, [
+        el('div', { cls: 'qt', text: "Oldin ro'yxatdan o'tganmisiz? Telefon raqamingizni yozing:" }), tel, x2, b2
+      ]));
+      app.appendChild(el('h2', { text: 'Birinchi marta kirayotgan bo\'lsangiz' }));
+      app.appendChild(forma); app.appendChild(hp); app.appendChild(xato); app.appendChild(btn);
+    }).catch(function () { tozala(); app.appendChild(el('p', { cls: 'xato', text: "Yuklab bo'lmadi. Internetni tekshirib, sahifani yangilang." })); });
+  }
+
+  /* ---------- Test to'ldirish ---------- */
+  function testKor(d, n) {
+    shogirdBilan(function (sh) {
+      fetch('/api/holat?d=' + encodeURIComponent(d) + '&n=' + n).then(function (r) {
+        if (!r.ok) throw new Error('yoq'); return r.json();
+      }).then(function (t) { chiz(t, sh); }).catch(function () {
+        tozala(); app.appendChild(el('h1', { text: 'Test topilmadi' }));
+        app.appendChild(el('p', {}, [el('a', { href: '/shogirdlar', text: "Testlar ro'yxatiga qaytish" })]));
+      });
+    });
+
+    function chiz(t, sh) {
+      var LS = 'holat:' + d + ':' + n;
+      var qoralama = lsGet(LS) || {};
+      var j = qoralama.j || {};
+      function saqla() { lsSet(LS, { j: j }); }
+      function qiymat(si, qi) { return j[si] ? j[si][qi] : undefined; }
+      function qoy(si, qi, v) { if (!j[si]) j[si] = {}; j[si][qi] = v; saqla(); }
+
+      tozala(); window.scrollTo(0, 0);
+      document.title = t.nom + ' · Shogirdlar';
+      app.appendChild(el('div', { cls: 'k', text: t.dastur }));
+      app.appendChild(el('h1', { text: t.nom }));
+      app.appendChild(el('div', { cls: 'mut', text: t.vaqt || '' }));
+
+      var chiq = el('button', { type: 'button', cls: 'ikkinchi', text: 'Bu men emasman' });
+      chiq.addEventListener('click', function () { lsSet(LS_SH, null); lsSet(LS, null); testKor(d, n); });
+      app.appendChild(el('div', { cls: 'card top' }, [el('div', {}, [el('div', { cls: 'mut', text: 'Siz:' }), el('div', { cls: 'qt', text: sh.ism })]), chiq]));
+      app.appendChild(el('div', { cls: 'izoh', text: "Bu testga baho qo'yilmaydi. Halol javob bering: test sizning hozirgi holatingizni ko'rsatadi. Har bir savolda bitta variantni belgilang. Ba'zi javoblarni darsda telefoningizda ko'rsatasiz." }));
+
+      t.savollar.forEach(function (s, i) {
+        var si = i + 1;
+        var body = el('div', { cls: 'qb' });
+        s.qismlar.forEach(function (q, qi) {
+          var box = el('div', { cls: 'qism' }, [el('div', { cls: 'qt', text: q.s })]);
+          var v = qiymat(si, qi);
+          if (q.tur === 'matn') {
+            var ta = el('textarea', { rows: String(q.q + 1) });
+            ta.value = typeof v === 'string' ? v : '';
+            ta.addEventListener('input', function () { qoy(si, qi, ta.value); });
+            box.appendChild(ta);
+          } else if (q.tur === 'royxat') {
+            var arr = Array.isArray(v) ? v.slice() : [];
+            for (var k = 0; k < q.q; k++) (function (k) {
+              var inp = el('input', { type: 'text' }); inp.value = arr[k] || '';
+              inp.addEventListener('input', function () { arr[k] = inp.value; qoy(si, qi, arr); });
+              box.appendChild(el('div', { cls: 'row' }, [el('span', { text: (k + 1) + ')' }), inp]));
+            })(k);
+          } else if (q.tur === 'jadval') {
+            var rows = Array.isArray(v) ? v.map(function (r) { return (r || []).slice(); }) : [];
+            for (var r = 0; r < q.q; r++) (function (r) {
+              rows[r] = rows[r] || [];
+              var wrap = el('div', { cls: 'jrow' }, [el('div', { cls: 'mut', text: (r + 1) + '.' })]);
+              q.u.forEach(function (u, c) {
+                var inp = el('input', { type: 'text', placeholder: u }); inp.value = rows[r][c] || '';
+                inp.addEventListener('input', function () { rows[r][c] = inp.value; qoy(si, qi, rows); });
+                wrap.appendChild(inp);
+              });
+              box.appendChild(wrap);
+            })(r);
+          } else if (q.tur === 'foiz') {
+            var o = v && typeof v === 'object' ? Object.assign({}, v) : {};
+            q.m.forEach(function (m) {
+              var inp = el('input', { type: 'text', inputmode: 'text', placeholder: '%' }); inp.value = o[m] || '';
+              inp.addEventListener('input', function () { o[m] = inp.value; qoy(si, qi, o); });
+              box.appendChild(el('div', { cls: 'foiz' }, [el('span', { text: m }), inp]));
+            });
+          } else if (q.tur === 'variant') {
+            q.v.forEach(function (txt, vi) {
+              var rb = el('input', { type: 'radio', name: 's' + si + 'q' + qi, value: String(vi) });
+              if (v === vi) rb.checked = true;
+              rb.addEventListener('change', function () { qoy(si, qi, vi); });
+              box.appendChild(el('label', { cls: 'opt' }, [rb, el('span', { text: txt })]));
+            });
+          }
+          body.appendChild(box);
+        });
+        app.appendChild(el('section', { cls: 'card', id: 'savol-' + si }, [el('div', { cls: 'qh' }, [el('div', { cls: 'qn', text: String(si) }), body])]));
+      });
+
+      var hp = el('input', { type: 'text', cls: 'hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
+      var xato = el('div', { cls: 'xato', role: 'alert' });
+      var btn = el('button', { type: 'button', text: 'Yuborish' });
+      app.appendChild(hp); app.appendChild(xato); app.appendChild(btn);
+
+      btn.addEventListener('click', function () {
+        xato.textContent = '';
+        for (var i = 0; i < t.savollar.length; i++) {
+          var s = t.savollar[i];
+          for (var qi = 0; qi < s.qismlar.length; qi++) {
+            if (s.qismlar[qi].tur === 'variant' && typeof qiymat(i + 1, qi) !== 'number') {
+              xato.textContent = (i + 1) + '-savolda bitta variantni belgilang';
+              document.getElementById('savol-' + (i + 1)).scrollIntoView({ behavior: 'smooth', block: 'center' });
+              return;
+            }
+          }
+        }
+        btn.disabled = true; btn.textContent = 'Yuborilmoqda...';
+        fetch('/api/holat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ d: d, n: n, sid: sh.sid, j: j, website: hp.value }) })
+          .then(function (r) { return r.json().then(function (o) { return { ok: r.ok, s: r.status, o: o }; }); })
+          .then(function (x) {
+            if (x.s === 401) { lsSet(LS_SH, null); return testKor(d, n); }
+            if (!x.ok) throw new Error(x.o.error || 'xato');
+            lsSet(LS, null);
+            tozala(); window.scrollTo(0, 0);
+            app.appendChild(el('div', { cls: 'tayyor' }, [
+              el('div', { cls: 'belgi', text: '✓' }),
+              el('h1', { text: 'Rahmat!' }),
+              el('p', { cls: 'mut', text: "Javoblaringiz saqlandi. Ularga darsda qaytamiz." })
+            ]));
+          })
+          .catch(function (e) {
+            btn.disabled = false; btn.textContent = 'Yuborish';
+            xato.textContent = e.message && e.message !== 'Failed to fetch' ? e.message : "Yuborib bo'lmadi. Internetni tekshirib, qayta bosing. Javoblaringiz telefonda saqlanib turibdi.";
+          });
+      });
+    }
+  }
+
+  /* ---------- Natijalar (faqat PIN bilan) ---------- */
+  function natijaKor() {
+    document.title = 'Natijalar · Shogirdlar';
+    var testlar = [];
+    fetch('/api/holat?royxat=1').then(function (r) { return r.json(); }).then(function (o) {
+      testlar = o.testlar || [];
+      yukla(testlar[0] ? testlar[0].d : 'shogirdlik', testlar[0] ? testlar[0].n : 1);
+    });
+
+    function pinSora(xabar) {
+      tozala();
+      app.appendChild(el('h1', { text: 'Natijalar' }));
+      var inp = el('input', { type: 'text', inputmode: 'numeric', placeholder: 'PIN', autocomplete: 'off' });
+      var b = el('button', { type: 'button', text: 'Kirish' });
+      var x = el('div', { cls: 'xato', text: xabar || '' });
+      b.addEventListener('click', function () { setPin(inp.value.trim()); natijaKor(); });
+      app.appendChild(el('div', { cls: 'card' }, [inp, x, b]));
+    }
+
+    function yukla(d, n) {
+      if (!pin()) return pinSora();
+      fetch('/api/holat?natija=1&d=' + encodeURIComponent(d) + '&n=' + n, { headers: { 'x-admin-pin': pin() } })
+        .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
+        .then(function (x) {
+          if (x.s === 401 || x.s === 429) { setPin(''); return pinSora(x.o.error); }
+          if (x.s !== 200) throw new Error(x.o.error || 'xato');
+          chiz(x.o);
+        })
+        .catch(function (e) { tozala(); app.appendChild(el('p', { cls: 'xato', text: e.message })); });
+    }
+
+    function chiz(o) {
+      tozala();
+      var sel = el('select', {});
+      testlar.forEach(function (t) {
+        var op = el('option', { value: t.d + '|' + t.n, text: t.dastur + ' · ' + t.nom });
+        if (t.d === o.d && t.n === o.n) op.selected = true;
+        sel.appendChild(op);
+      });
+      sel.addEventListener('change', function () { var p = sel.value.split('|'); yukla(p[0], Number(p[1])); });
+      app.appendChild(el('div', { cls: 'top' }, [el('div', { cls: 'k', text: 'Shogirdlar · natijalar' }), sel]));
+      app.appendChild(el('h1', { text: o.nom }));
+      app.appendChild(el('p', { cls: 'mut', text: o.dastur + ' · ' + o.soni + ' ta javob' }));
+      if (!o.soni) { app.appendChild(el('div', { cls: 'izoh', text: "Hali hech kim to'ldirmagan. Test havolasi: " + location.origin + (o.d === 'shogirdlik' ? '/shogirdlar/' + o.n : '/shogirdlar/' + o.d + '/' + o.n) })); return; }
+
+      app.appendChild(el('h2', { text: 'Shogirdlar' }));
+      o.javoblar.forEach(function (a) {
+        var del = el('button', { type: 'button', cls: 'ikkinchi', text: "O'chirish" });
+        del.addEventListener('click', function () {
+          if (!window.confirm(a.ism + " javobini o'chirasizmi? Qaytarib bo'lmaydi.")) return;
+          fetch('/api/holat?d=' + o.d + '&n=' + o.n + '&id=' + a.id, { method: 'DELETE', headers: { 'x-admin-pin': pin() } })
+            .then(function () { yukla(o.d, o.n); });
+        });
+        var p = a.p || {};
+        var bir = [p.yosh !== '' && p.yosh != null ? p.yosh + ' yosh' : '', p.band, p.kasb ? p.kasb + (p.joy ? ' (' + p.joy + ')' : '') : '', p.staj, p.oila, p.farzand !== '' && p.farzand != null ? 'farzandi: ' + p.farzand : '', p.tel ? '+998 ' + p.tel : '']
+          .filter(Boolean).join(' · ');
+        app.appendChild(el('div', { cls: 'card' }, [
+          el('div', { cls: 'top' }, [el('div', { cls: 'qt', text: a.ism + '  ·  ' + a.ball + ' / ' + o.maks + ' ball' }), del]),
+          el('div', { cls: 'mut', text: a.kun + (bir ? ' · ' + bir : '') }),
+          p.kutish ? el('div', { cls: 'jav' }, [el('b', { text: 'Dasturdan kutishi: ' }), el('span', { text: p.kutish })]) : null
+        ]));
+      });
+
+      app.appendChild(el('h2', { text: 'Savollar' }));
+      o.savollar.forEach(function (s) {
+        var body = el('div', { cls: 'qb' }, [el('span', { cls: 'bolim', text: s.bolim })]);
+        s.qismlar.forEach(function (q, qi) {
+          var box = el('div', { cls: 'qism' }, [el('div', { cls: 'qt', text: q.s })]);
+          if (q.tur === 'variant') {
+            var jami = q.sanoq.reduce(function (x, y) { return x + y; }, 0) || 1;
+            q.v.forEach(function (txt, vi) {
+              var c = q.sanoq[vi];
+              var kimlar = o.javoblar.filter(function (a) { return a.j && a.j[s.raqam] && a.j[s.raqam][qi] === vi; }).map(function (a) { return a.ism; });
+              box.appendChild(el('div', { cls: 'bar' }, [el('span', { cls: 't', text: txt }),
+                el('span', { cls: 'b' }, [el('i', { style: 'width:' + Math.round(c / jami * 100) + '%' })]),
+                el('span', { cls: 'c', text: c + ' (' + Math.round(c / jami * 100) + '%)' })]));
+              if (kimlar.length) box.appendChild(el('div', { cls: 'kimlar', text: kimlar.join(', ') }));
+            });
+          } else {
+            o.javoblar.forEach(function (a) {
+              var v = a.j && a.j[s.raqam] ? a.j[s.raqam][qi] : null;
+              var matn = '';
+              if (typeof v === 'string') matn = v;
+              else if (Array.isArray(v)) matn = v.map(function (r, i) {
+                var t = Array.isArray(r) ? r.filter(Boolean).join(' : ') : r; return t ? (i + 1) + ') ' + t : '';
+              }).filter(Boolean).join('   ');
+              else if (v && typeof v === 'object') matn = Object.keys(v).map(function (k) { return k + ': ' + (v[k] || '?') + '%'; }).join(' · ');
+              box.appendChild(el('div', { cls: 'jav' }, [el('b', { text: a.ism + ': ' }), matn ? el('span', { text: matn }) : el('span', { cls: 'bosh', text: "bo'sh" })]));
+            });
+          }
+          body.appendChild(box);
+        });
+        app.appendChild(el('section', { cls: 'card' }, [el('div', { cls: 'qh' }, [el('div', { cls: 'qn', text: String(s.raqam) }), body])]));
+      });
+    }
+  }
+
+  /* ---------- Yo'naltirish ---------- */
+  if (!qism.length) royxatKor();
+  else if (qism[0] === 'natija') natijaKor();
+  else if (/^\d+$/.test(qism[0])) testKor('shogirdlik', Number(qism[0]));
+  else if (qism.length > 1 && /^\d+$/.test(qism[1])) testKor(qism[0], Number(qism[1]));
+  else royxatKor();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+'use strict';
+/* Holat testlari va shogird profili (Shogirdlar bo'limi, /shogirdlar).
+
+   Ochiq:
+   GET  /api/holat?royxat=1                 -> testlar ro'yxati
+   GET  /api/holat?profil=1                 -> profil maydonlari
+   GET  /api/holat?sid=..                   -> {ism} (telefonda saqlangan kirish hali amaldami)
+   GET  /api/holat?d=shogirdlik&n=1         -> test savollari (bo'lim nomlarisiz)
+   POST /api/holat {amal:'royxat', p:{...}} -> profil yaratish yoki yangilash (telefon raqami bo'yicha) -> {sid, ism}
+   POST /api/holat {amal:'kirish', tel}     -> boshqa telefondan kirish -> {sid, ism}
+   POST /api/holat {d, n, sid, j}           -> test javobini saqlash
+
+   Faqat PIN bilan (x-admin-pin):
+   GET    /api/holat?d=..&n=..&natija=1     -> javoblar (profili bilan), ballar, variantlar sanog'i
+   GET    /api/holat?shogirdlar=1           -> barcha profillar
+   DELETE /api/holat?d=..&n=..&id=..        -> bitta javobni o'chirish
+
+   Redis:
+     shogird        HASH  sid -> JSON {sid, at, ...profil}
+     shogirdtel     HASH  tel (9 raqam) -> sid
+     holat:{d}:{n}  HASH  id  -> JSON {id, at, kun, sid, ism, j, ball}
+       j = { "<savol 1..>": { "<qism 0..>": javob } }
+       matn -> string, royxat -> [string], jadval -> [[string]], foiz -> {nom: string}, variant -> 0..3 */
+
+const crypto = require('crypto');
+const { configured, redis, pipeline } = require('./_lib/redis');
+const { clientIp, today, readJson, send, checkPin } = require('./_lib/util');
+const { PROFIL, topTest, ochiq, royxat } = require('./_holat/testlar');
+
+const LIMIT = 10;    /* bitta IP dan ... */
+const WINDOW = 600;  /* ... 10 daqiqada (ro'yxat + kirish + test) */
+const key = (d, n) => 'holat:' + d + ':' + n;
+
+function clean(s, max) {
+  return String(s == null ? '' : s)
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏‪-‮⁦-⁩]/g, '')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, max);
+}
+function parse(v) { try { return JSON.parse(v); } catch (e) { return null; } }
+
+/* +998 90 123 45 67 -> 901234567 */
+function telTozala(t) {
+  const r = String(t || '').replace(/\D/g, '');
+  const x = r.length === 12 && r.indexOf('998') === 0 ? r.slice(3) : r;
+  return /^\d{9}$/.test(x) ? x : '';
+}
+
+function profilTekshir(pXom) {
+  const p = pXom && typeof pXom === 'object' ? pXom : {};
+  const out = {};
+  for (const f of PROFIL) {
+    let v = p[f.k];
+    if (f.tur === 'tel') {
+      v = telTozala(v);
+      if (!v) return { xato: "Telefon raqamini to'liq yozing (9 ta raqam)" };
+    } else if (f.tur === 'son') {
+      const s = String(v == null ? '' : v).trim();
+      if (s === '') { if (f.majburiy) return { xato: f.s + ': yozing' }; v = ''; }
+      else {
+        const x = Number(s);
+        if (!Number.isInteger(x) || x < f.min || x > f.max) return { xato: f.s + ": to'g'ri son yozing" };
+        v = x;
+      }
+    } else if (f.tur === 'variant') {
+      v = String(v || '');
+      if (f.v.indexOf(v) < 0) { if (f.majburiy) return { xato: f.s + ': bittasini belgilang' }; v = ''; }
+    } else {
+      v = clean(v, f.max || 200);
+      if (f.k === 'ism') v = v.replace(/\n/g, ' ');
+      if (f.majburiy && v.length < 2) return { xato: f.s.replace(/[:?].*$/, '') + ': yozing' };
+    }
+    out[f.k] = v;
+  }
+  return { p: out };
+}
+
+/* Javoblarni test tuzilishiga qarab tekshiradi va tozalaydi. Xato bo'lsa {xato}. */
+function tekshir(t, jXom) {
+  const j = {};
+  let ball = 0;
+  const jx = jXom && typeof jXom === 'object' ? jXom : {};
+  for (let si = 0; si < t.savollar.length; si++) {
+    const s = t.savollar[si];
+    const kirdi = jx[si + 1] && typeof jx[si + 1] === 'object' ? jx[si + 1] : {};
+    const chiq = {};
+    for (let qi = 0; qi < s.qismlar.length; qi++) {
+      const q = s.qismlar[qi];
+      const v = kirdi[qi];
+      if (q.tur === 'matn') chiq[qi] = clean(v, 800);
+      else if (q.tur === 'royxat') {
+        const a = Array.isArray(v) ? v : [];
+        chiq[qi] = Array.from({ length: q.q }, (_, i) => clean(a[i], 200).replace(/\n/g, ' '));
+      } else if (q.tur === 'jadval') {
+        const a = Array.isArray(v) ? v : [];
+        chiq[qi] = Array.from({ length: q.q }, (_, i) => {
+          const r = Array.isArray(a[i]) ? a[i] : [];
+          return q.u.map((_, k) => clean(r[k], 250).replace(/\n/g, ' '));
+        });
+      } else if (q.tur === 'foiz') {
+        const o = v && typeof v === 'object' ? v : {};
+        const r = {};
+        q.m.forEach(m => { r[m] = clean(o[m], 20).replace(/\n/g, ' '); });
+        chiq[qi] = r;
+      } else if (q.tur === 'variant') {
+        const x = Number(v);
+        if (!Number.isInteger(x) || x < 0 || x >= q.v.length) return { xato: (si + 1) + '-savolda bitta variantni belgilang' };
+        chiq[qi] = x;
+        ball += x;
+      }
+    }
+    j[si + 1] = chiq;
+  }
+  return { j, ball };
+}
+
+/* Ustoz uchun: test (bo'lim nomlari bilan) va variantlar sanog'i */
+function xulosa(t, javoblar) {
+  const savollar = t.savollar.map((s, si) => ({
+    raqam: si + 1,
+    bolim: s.bolim,
+    qismlar: s.qismlar.map((q, qi) => {
+      const o = { tur: q.tur, s: q.s };
+      if (q.v) {
+        o.v = q.v;
+        o.sanoq = q.v.map(() => 0);
+        javoblar.forEach(a => {
+          const x = a.j && a.j[si + 1] ? a.j[si + 1][qi] : null;
+          if (Number.isInteger(x) && o.sanoq[x] != null) o.sanoq[x]++;
+        });
+      }
+      if (q.u) o.u = q.u;
+      if (q.m) o.m = q.m;
+      if (q.q) o.q = q.q;
+      return o;
+    })
+  }));
+  const maks = t.savollar.reduce((n, s) => n + s.qismlar.filter(q => q.tur === 'variant').length * 3, 0);
+  return { savollar, maks };
+}
+
+async function cheklov(req) {
+  const lk = 'holatlim:' + clientIp(req);
+  const [c] = await pipeline([['INCR', lk], ['EXPIRE', lk, WINDOW]]);
+  return Number(c) > LIMIT;
+}
+
+async function profillar() {
+  const flat = (await redis('HGETALL', 'shogird')) || [];
+  const o = {};
+  for (let i = 1; i < flat.length; i += 2) { const p = parse(flat[i]); if (p && p.sid) o[p.sid] = p; }
+  return o;
+}
+
+module.exports = async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  const qp = k => url.searchParams.get(k);
+  const d = String(qp('d') || 'shogirdlik');
+  const n = parseInt(qp('n') || '1', 10);
+
+  if (req.method === 'GET' && qp('royxat')) return send(res, 200, { testlar: royxat() });
+  if (req.method === 'GET' && qp('profil')) return send(res, 200, { maydonlar: PROFIL });
+  if (req.method === 'GET' && !qp('natija') && !qp('shogirdlar') && !qp('sid')) {
+    const t = ochiq(d, n);
+    if (!t) return send(res, 404, { error: 'Test topilmadi' });
+    return send(res, 200, t);
+  }
+
+  if (!configured()) return send(res, 503, { error: 'Baza ulanmagan' });
+
+  if (req.method === 'GET' && qp('sid')) {
+    try {
+      const p = parse(await redis('HGET', 'shogird', String(qp('sid')).slice(0, 40)));
+      if (!p) return send(res, 404, { error: 'topilmadi' });
+      return send(res, 200, { sid: p.sid, ism: p.ism });
+    } catch (e) { return send(res, 500, { error: 'redis' }); }
+  }
+
+  if (req.method === 'GET' || req.method === 'DELETE') {
+    const auth = await checkPin(req);
+    if (!auth.ok) return send(res, auth.locked ? 429 : 401, { error: auth.reason });
+
+    if (req.method === 'DELETE') {
+      const id = String(qp('id') || '');
+      if (!id) return send(res, 400, { error: 'id' });
+      try { await redis('HDEL', key(d, n), id); return send(res, 200, { ok: true }); }
+      catch (e) { return send(res, 500, { error: 'redis' }); }
+    }
+
+    try {
+      const P = await profillar();
+      if (qp('shogirdlar')) {
+        return send(res, 200, { maydonlar: PROFIL, shogirdlar: Object.values(P).sort((a, b) => a.at - b.at) });
+      }
+      const f = topTest(d, n);
+      if (!f) return send(res, 404, { error: 'Test topilmadi' });
+      const flat = (await redis('HGETALL', key(d, n))) || [];
+      const javoblar = [];
+      for (let i = 1; i < flat.length; i += 2) {
+        const a = parse(flat[i]);
+        if (!a || !a.id) continue;
+        if (a.sid && P[a.sid]) { a.p = P[a.sid]; a.ism = a.p.ism; }
+        javoblar.push(a);
+      }
+      javoblar.sort((a, b) => a.at - b.at);
+      return send(res, 200, Object.assign({ d, n, dastur: f.dastur.nom, nom: f.t.nom, mavzu: f.t.mavzu, soni: javoblar.length, maydonlar: PROFIL, javoblar }, xulosa(f.t, javoblar)));
+    } catch (e) { return send(res, 500, { error: 'redis' }); }
+  }
+
+  if (req.method !== 'POST') return send(res, 405, { error: 'method' });
+
+  const b = await readJson(req);
+  if (b.website) return send(res, 200, { ok: true });   /* bot to'ldirgan yashirin maydon */
+  try {
+    if (await cheklov(req)) return send(res, 429, { error: "Juda ko'p urinish. 10 daqiqadan keyin qayta urinib ko'ring" });
+
+    if (b.amal === 'royxat') {
+      const r = profilTekshir(b.p);
+      if (r.xato) return send(res, 400, { error: r.xato });
+      const eski = await redis('HGET', 'shogirdtel', r.p.tel);
+      const sid = eski || crypto.randomBytes(12).toString('hex');
+      const avval = eski ? parse(await redis('HGET', 'shogird', sid)) : null;
+      const p = Object.assign({ sid, at: avval ? avval.at : Date.now() }, r.p, { yangilandi: Date.now() });
+      await pipeline([['HSET', 'shogird', sid, JSON.stringify(p)], ['HSET', 'shogirdtel', p.tel, sid]]);
+      return send(res, 200, { sid, ism: p.ism });
+    }
+
+    if (b.amal === 'kirish') {
+      const tel = telTozala(b.tel);
+      if (!tel) return send(res, 400, { error: "Telefon raqamini to'liq yozing (9 ta raqam)" });
+      const sid = await redis('HGET', 'shogirdtel', tel);
+      const p = sid ? parse(await redis('HGET', 'shogird', sid)) : null;
+      if (!p) return send(res, 404, { error: "Bu raqam bilan hali ro'yxatdan o'tilmagan. Birinchi marta kirayotgan bo'lsangiz, ro'yxatdan o'ting" });
+      return send(res, 200, { sid: p.sid, ism: p.ism });
+    }
+
+    const bd = String(b.d || '');
+    const bn = parseInt(b.n, 10);
+    const f = topTest(bd, bn);
+    if (!f) return send(res, 404, { error: 'Test topilmadi' });
+    const p = parse(await redis('HGET', 'shogird', String(b.sid || '').slice(0, 40)));
+    if (!p) return send(res, 401, { error: 'Avval ism va telefon raqamingiz bilan kiring' });
+    const r = tekshir(f.t, b.j);
+    if (r.xato) return send(res, 400, { error: r.xato });
+    const at = Date.now();
+    const id = at.toString(36) + Math.random().toString(36).slice(2, 6);
+    await redis('HSET', key(bd, bn), id, JSON.stringify({ id, at, kun: today(), sid: p.sid, ism: p.ism, j: r.j, ball: r.ball }));
+    return send(res, 200, { ok: true });
+  } catch (e) { return send(res, 500, { error: "Saqlab bo'lmadi, qayta urinib ko'ring" }); }
+};
+
+module.exports.tekshir = tekshir;
+module.exports.profilTekshir = profilTekshir;

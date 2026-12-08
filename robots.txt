@@ -2,6 +2,7 @@ User-agent: *
 Disallow: /admin
 Disallow: /slayd
 Disallow: /skript
+Disallow: /shogirdlar
 Disallow: /api/
 
 Sitemap: https://www.jahongirzoxidov.uz/sitemap.xml
