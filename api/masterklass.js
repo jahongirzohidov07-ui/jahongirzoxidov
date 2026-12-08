@@ -3,7 +3,7 @@
 
    Ochiq:
    GET  /api/masterklass               -> {tadbir, maydonlar, kanal}
-   POST /api/masterklass {ism, tel, yosh, kasb, joy, oldin, maqsad, soha, qayerdan, kutish, website, src}
+   POST /api/masterklass {ism, tel, yosh, kasb, website, src}
         -> {ok, ism, yangi, kanal}   Telefon raqami bo'yicha: qayta yuborilsa yozuv yangilanadi.
         Yangi ro'yxatda muallifga Telegram'da xabar boradi (bot ulangan bo'lsa).
 
@@ -29,17 +29,7 @@ const MAYDONLAR = [
   { k: 'ism', s: 'Ism, familiya', tur: 'matn', majburiy: true, max: 60, ph: 'Masalan: Aziza Karimova' },
   { k: 'tel', s: 'Telefon raqamingiz', tur: 'tel', majburiy: true },
   { k: 'yosh', s: 'Yoshingiz', tur: 'son', majburiy: true, min: 10, max: 90 },
-  { k: 'kasb', s: 'Kasbingiz yoki nima bilan bandsiz', tur: 'matn', majburiy: true, max: 80, ph: "Masalan: ingliz tili o'qituvchisi, talaba" },
-  { k: 'joy', s: 'Qayerda yashaysiz', tur: 'matn', majburiy: true, max: 60, ph: 'Shahar yoki tuman' },
-  { k: 'oldin', s: "Oldin maqsad qo'yish masterklassimga qatnashganmisiz?", tur: 'variant', majburiy: true,
-    v: ["Yo'q, birinchi marta", 'Ha, bir marta', 'Ha, bir necha marta'] },
-  { k: 'maqsad', s: '2026-yil uchun maqsadlaringizni yozganmidingiz?', tur: 'variant', majburiy: true,
-    v: ["Yo'q, yozmaganman", "O'ylaganman, lekin yozmaganman", 'Yozganman, kamini bajardim', "Yozganman, ko'pini bajardim"] },
-  { k: 'soha', s: "2027-yilda qaysi sohada eng katta o'zgarish xohlaysiz?", tur: 'variant', majburiy: true,
-    v: ['Ish va karyera', 'Pul va moliya', "Sog'liq va sport", 'Oila va munosabatlar', "Ilm va o'qish", 'Ruhiy va diniy hayot'] },
-  { k: 'qayerdan', s: 'Masterklass haqida qayerdan eshitdingiz?', tur: 'variant', majburiy: true,
-    v: ['Instagram', 'Telegram', "Do'stim yoki tanishim aytdi", 'Boshqa'] },
-  { k: 'kutish', s: 'Masterklassdan nima kutasiz? (ixtiyoriy)', tur: 'matn', max: 600, q: 3 }
+  { k: 'kasb', s: 'Kasbingiz yoki nima bilan bandsiz', tur: 'matn', majburiy: true, max: 80, ph: "Masalan: ingliz tili o'qituvchisi, talaba" }
 ];
 
 function clean(s, max) {
@@ -100,14 +90,8 @@ async function notify(m, jami) {
     '',
     '<b>' + esc(m.ism) + '</b>, ' + m.yosh + ' yosh',
     '+998 ' + t.slice(0, 2) + ' ' + t.slice(2, 5) + ' ' + t.slice(5, 7) + ' ' + t.slice(7),
-    esc(m.kasb) + ' · ' + esc(m.joy),
-    '',
-    '<b>Soha:</b> ' + esc(m.soha),
-    '<b>2026 maqsadi:</b> ' + esc(m.maqsad),
-    '<b>Oldin:</b> ' + esc(m.oldin),
-    '<b>Qayerdan:</b> ' + esc(m.qayerdan)
+    esc(m.kasb)
   ];
-  if (m.kutish) lines.push('', esc(m.kutish.slice(0, 600)));
   await tg.send(owner, lines.join('\n'), { parse_mode: 'HTML' });
   return { sent: true };
 }

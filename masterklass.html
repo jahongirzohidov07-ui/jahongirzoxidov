@@ -333,9 +333,9 @@
           ]));
         });
       });
-      if (items.length) app.appendChild(sum);
+      if (items.length && sum.childNodes.length) app.appendChild(sum);
 
-      var qid = el('input', { type: 'text', cls: 'qidir', placeholder: 'Ism, telefon, kasb yoki joy bo\'yicha qidirish' });
+      var qid = el('input', { type: 'text', cls: 'qidir', placeholder: 'Ism, telefon yoki kasb bo\'yicha qidirish' });
       qid.value = filtr || '';
       var ro = el('div', {});
       app.appendChild(qid);
@@ -346,8 +346,8 @@
         var f = qid.value.trim().toLowerCase();
         var list = items.filter(function (m) {
           if (!f) return true;
-          return [m.ism, m.tel, m.kasb, m.joy].join(' ').toLowerCase().indexOf(f.replace(/\s/g, '')) >= 0 ||
-            [m.ism, m.kasb, m.joy].join(' ').toLowerCase().indexOf(f) >= 0;
+          return [m.ism, m.tel, m.kasb].join(' ').toLowerCase().indexOf(f.replace(/\s/g, '')) >= 0 ||
+            [m.ism, m.kasb].join(' ').toLowerCase().indexOf(f) >= 0;
         });
         if (!list.length) ro.appendChild(el('p', { cls: 'mut', text: items.length ? 'Topilmadi.' : "Hozircha hech kim ro'yxatdan o'tmagan." }));
         list.forEach(function (m) {
@@ -367,12 +367,8 @@
               ]),
               del
             ]),
-            el('div', { cls: 'q', text: m.kasb + ' · ' + m.joy }),
-            el('div', { cls: 'q' }, [el('b', { text: 'Soha: ' }), m.soha]),
-            el('div', { cls: 'q' }, [el('b', { text: '2026 maqsadi: ' }), m.maqsad]),
-            el('div', { cls: 'q' }, [el('b', { text: 'Oldin: ' }), m.oldin, ' · ', el('b', { text: 'Eshitgan: ' }), m.qayerdan]),
+            el('div', { cls: 'q', text: m.kasb }),
             el('div', { cls: 'q mut', text: sana(m.at) + (src ? ' · manba: ' + src : '') + (m.yangilandi ? ' · yangilangan' : '') }),
-            m.kutish ? el('div', { cls: 'kut', text: m.kutish }) : null
           ]));
         });
       }
