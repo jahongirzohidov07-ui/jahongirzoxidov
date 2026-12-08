@@ -14,6 +14,7 @@
    GET    /api/holat?d=..&n=..&natija=1     -> javoblar (profili bilan), ballar, variantlar sanog'i
    GET    /api/holat?shogirdlar=1           -> barcha profillar
    DELETE /api/holat?d=..&n=..&id=..        -> bitta javobni o'chirish
+   DELETE /api/holat?sid=..                 -> shogird profilini o'chirish
 
    Redis:
      shogird        HASH  sid -> JSON {sid, at, ...profil}
@@ -182,6 +183,18 @@ module.exports = async (req, res) => {
   if (req.method === 'GET' || req.method === 'DELETE') {
     const auth = await checkPin(req);
     if (!auth.ok) return send(res, auth.locked ? 429 : 401, { error: auth.reason });
+
+    if (req.method === 'DELETE' && qp('sid')) {
+      /* profilni o'chirish (javoblari o'z joyida qoladi) */
+      try {
+        const sid = String(qp('sid'));
+        const p = parse(await redis('HGET', 'shogird', sid));
+        const cmds = [['HDEL', 'shogird', sid]];
+        if (p && p.tel) cmds.push(['HDEL', 'shogirdtel', p.tel]);
+        await pipeline(cmds);
+        return send(res, 200, { ok: true });
+      } catch (e) { return send(res, 500, { error: 'redis' }); }
+    }
 
     if (req.method === 'DELETE') {
       const id = String(qp('id') || '');
