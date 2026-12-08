@@ -225,7 +225,7 @@
       var chiq = el('button', { type: 'button', cls: 'ikkinchi', text: 'Bu men emasman' });
       chiq.addEventListener('click', function () { lsSet(LS_SH, null); lsSet(LS, null); testKor(d, n); });
       app.appendChild(el('div', { cls: 'card top' }, [el('div', {}, [el('div', { cls: 'mut', text: 'Siz:' }), el('div', { cls: 'qt', text: sh.ism })]), chiq]));
-      app.appendChild(el('div', { cls: 'izoh', text: "Bu testga baho qo'yilmaydi. Halol javob bering: test sizning hozirgi holatingizni ko'rsatadi. Har bir savolda bitta variantni belgilang. Ba'zi javoblarni darsda telefoningizda ko'rsatasiz." }));
+      app.appendChild(el('div', { cls: 'izoh', text: t.izoh || "Bu testga baho qo'yilmaydi. Halol javob bering: test sizning hozirgi holatingizni ko'rsatadi. Har bir savolda bitta variantni belgilang. Ba'zi javoblarni darsda telefoningizda ko'rsatasiz." }));
 
       t.savollar.forEach(function (s, i) {
         var si = i + 1;

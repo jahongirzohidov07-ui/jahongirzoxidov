@@ -10,6 +10,7 @@
      foiz    nomlangan foiz maydonlari (m); raqam yoki "bilmayman"
      variant 4 ta variant (v), chapdan o'ngga 0, 1, 2, 3 ball; ball: false bo'lsa ballga qo'shilmaydi (faqat sanoq uchun)
      matritsa qatorlar (r), har biri uchun bitta variant (v); odatlar bali sifatida alohida hisoblanadi
+   izoh (ixtiyoriy): test boshidagi tushuntirish; bo'lmasa umumiy matn chiqadi.
    "bolim" faqat ustoz uchun: shogirdga ko'rsatilmaydi (u bo'lim nomlarini darsda o'rganadi). */
 
 const TESTLAR = {
@@ -121,6 +122,7 @@ const TESTLAR = {
         nom: '2-dars holat testi',
         mavzu: 'Shaxsiyat',
         vaqt: 'Taxminan 30 daqiqa',
+        izoh: "Bu testga baho qo'yilmaydi va javoblaringiz ishdagi baholashga hech qachon ishlatilmaydi. Javoblaringizni faqat ustozingiz ko'radi, darsda hech kimga ko'rsatilmaydi. Shuning uchun halol javob bering: test sizning hozirgi holatingizni ko'rsatadi. Shoshilmang, uyda bemalol to'ldiring.",
         savollar: [
           {
             bolim: "O'zini tanish",
@@ -263,7 +265,7 @@ function ochiq(d, n) {
   const f = topTest(d, n);
   if (!f) return null;
   return {
-    d, n, dastur: f.dastur.nom, nom: f.t.nom, vaqt: f.t.vaqt,
+    d, n, dastur: f.dastur.nom, nom: f.t.nom, vaqt: f.t.vaqt, izoh: f.t.izoh || '',
     savollar: f.t.savollar.map(s => ({ qismlar: s.qismlar }))
   };
 }
