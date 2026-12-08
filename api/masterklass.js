@@ -3,7 +3,7 @@
 
    Ochiq:
    GET  /api/masterklass               -> {tadbir, maydonlar, kanal}
-   POST /api/masterklass {ism, tel, yosh, kasb, joy, telegram, oldin, maqsad, soha, qayerdan, kutish, website, src}
+   POST /api/masterklass {ism, tel, yosh, kasb, joy, oldin, maqsad, soha, qayerdan, kutish, website, src}
         -> {ok, ism, yangi, kanal}   Telefon raqami bo'yicha: qayta yuborilsa yozuv yangilanadi.
         Yangi ro'yxatda muallifga Telegram'da xabar boradi (bot ulangan bo'lsa).
 
@@ -31,7 +31,6 @@ const MAYDONLAR = [
   { k: 'yosh', s: 'Yoshingiz', tur: 'son', majburiy: true, min: 10, max: 90 },
   { k: 'kasb', s: 'Kasbingiz yoki nima bilan bandsiz', tur: 'matn', majburiy: true, max: 80, ph: "Masalan: ingliz tili o'qituvchisi, talaba" },
   { k: 'joy', s: 'Qayerda yashaysiz', tur: 'matn', majburiy: true, max: 60, ph: 'Shahar yoki tuman' },
-  { k: 'telegram', s: 'Telegram (ixtiyoriy)', tur: 'matn', max: 40, ph: '@username' },
   { k: 'oldin', s: "Oldin maqsad qo'yish masterklassimga qatnashganmisiz?", tur: 'variant', majburiy: true,
     v: ["Yo'q, birinchi marta", 'Ha, bir marta', 'Ha, bir necha marta'] },
   { k: 'maqsad', s: '2026-yil uchun maqsadlaringizni yozganmidingiz?', tur: 'variant', majburiy: true,
@@ -87,8 +86,6 @@ function tekshir(b) {
     }
     out[f.k] = v;
   }
-  if (out.telegram && !/^@?[A-Za-z0-9_]{4,32}$/.test(out.telegram)) return { xato: "Telegram: @username ko'rinishida yozing yoki bo'sh qoldiring" };
-  if (out.telegram && out.telegram[0] !== '@') out.telegram = '@' + out.telegram;
   return { p: out };
 }
 
@@ -102,7 +99,7 @@ async function notify(m, jami) {
     "🎯 <b>Masterklass: yangi ro'yxat</b> (jami " + jami + ' ta)',
     '',
     '<b>' + esc(m.ism) + '</b>, ' + m.yosh + ' yosh',
-    '+998 ' + t.slice(0, 2) + ' ' + t.slice(2, 5) + ' ' + t.slice(5, 7) + ' ' + t.slice(7) + (m.telegram ? ' · ' + esc(m.telegram) : ''),
+    '+998 ' + t.slice(0, 2) + ' ' + t.slice(2, 5) + ' ' + t.slice(5, 7) + ' ' + t.slice(7),
     esc(m.kasb) + ' · ' + esc(m.joy),
     '',
     '<b>Soha:</b> ' + esc(m.soha),

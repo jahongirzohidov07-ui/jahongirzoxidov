@@ -346,7 +346,7 @@
         var f = qid.value.trim().toLowerCase();
         var list = items.filter(function (m) {
           if (!f) return true;
-          return [m.ism, m.tel, m.kasb, m.joy, m.telegram].join(' ').toLowerCase().indexOf(f.replace(/\s/g, '')) >= 0 ||
+          return [m.ism, m.tel, m.kasb, m.joy].join(' ').toLowerCase().indexOf(f.replace(/\s/g, '')) >= 0 ||
             [m.ism, m.kasb, m.joy].join(' ').toLowerCase().indexOf(f) >= 0;
         });
         if (!list.length) ro.appendChild(el('p', { cls: 'mut', text: items.length ? 'Topilmadi.' : "Hozircha hech kim ro'yxatdan o'tmagan." }));
@@ -358,13 +358,12 @@
               .then(function (r) { if (!r.ok) throw new Error(); yukla(); })
               .catch(function () { alert("O'chirib bo'lmadi"); });
           });
-          var tgLink = m.telegram ? el('a', { href: 'https://t.me/' + m.telegram.replace(/^@/, ''), target: '_blank', rel: 'noopener', text: m.telegram }) : null;
           var src = (data.manbalar || {})[m.src] || String(m.src || '').replace(/^sayt:/, '');
           ro.appendChild(el('div', { cls: 'card odam' }, [
             el('div', { cls: 'bosh' }, [
               el('div', {}, [
                 el('div', { cls: 'ism', text: m.ism + ', ' + m.yosh }),
-                el('div', { cls: 'q' }, [el('a', { href: 'tel:+998' + m.tel, text: telKor(m.tel) }), tgLink ? ' · ' : '', tgLink])
+                el('div', { cls: 'q' }, [el('a', { href: 'tel:+998' + m.tel, text: telKor(m.tel) })])
               ]),
               del
             ]),
