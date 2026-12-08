@@ -21,7 +21,8 @@
      shogirdtel     HASH  tel (9 raqam) -> sid
      holat:{d}:{n}  HASH  id  -> JSON {id, at, kun, sid, ism, j, ball}
        j = { "<savol 1..>": { "<qism 0..>": javob } }
-       matn -> string, royxat -> [string], jadval -> [[string]], foiz -> {nom: string}, variant -> 0..3 */
+       matn -> string, royxat -> [string], jadval -> [[string]], foiz -> {nom: string}, variant -> 0..3,
+       matritsa -> [0..3, ...] (har qator uchun); ball = variantlar yig'indisi, odat = matritsa yig'indisi */
 
 const crypto = require('crypto');
 const { configured, redis, pipeline } = require('./_lib/redis');
@@ -86,6 +87,7 @@ function profilTekshir(pXom) {
 function tekshir(t, jXom) {
   const j = {};
   let ball = 0;
+  let odat = 0;
   const jx = jXom && typeof jXom === 'object' ? jXom : {};
   for (let si = 0; si < t.savollar.length; si++) {
     const s = t.savollar[si];
@@ -114,11 +116,21 @@ function tekshir(t, jXom) {
         if (!Number.isInteger(x) || x < 0 || x >= q.v.length) return { xato: (si + 1) + '-savolda bitta variantni belgilang' };
         chiq[qi] = x;
         ball += x;
+      } else if (q.tur === 'matritsa') {
+        const a = Array.isArray(v) ? v : [];
+        const r = [];
+        for (let k = 0; k < q.r.length; k++) {
+          const x = Number(a[k]);
+          if (!Number.isInteger(x) || x < 0 || x >= q.v.length) return { xato: (si + 1) + "-savolda har bir qatorni belgilang" };
+          r.push(x);
+          odat += x;
+        }
+        chiq[qi] = r;
       }
     }
     j[si + 1] = chiq;
   }
-  return { j, ball };
+  return { j, ball, odat };
 }
 
 /* Ustoz uchun: test (bo'lim nomlari bilan) va variantlar sanog'i */
@@ -136,14 +148,29 @@ function xulosa(t, javoblar) {
           if (Number.isInteger(x) && o.sanoq[x] != null) o.sanoq[x]++;
         });
       }
+      if (q.tur === 'matritsa') {
+        o.r = q.r;
+        o.v = q.v;
+        o.sanoqlar = q.r.map((_, k) => {
+          const c = q.v.map(() => 0);
+          javoblar.forEach(a => {
+            const row = a.j && a.j[si + 1] ? a.j[si + 1][qi] : null;
+            const x = Array.isArray(row) ? row[k] : null;
+            if (Number.isInteger(x) && c[x] != null) c[x]++;
+          });
+          return c;
+        });
+      }
       if (q.u) o.u = q.u;
       if (q.m) o.m = q.m;
       if (q.q) o.q = q.q;
       return o;
     })
   }));
-  const maks = t.savollar.reduce((n, s) => n + s.qismlar.filter(q => q.tur === 'variant').length * 3, 0);
-  return { savollar, maks };
+  const qismlar = [].concat(...t.savollar.map(s => s.qismlar));
+  const maks = qismlar.filter(q => q.tur === 'variant').length * 3;
+  const odatMaks = qismlar.filter(q => q.tur === 'matritsa').reduce((n, q) => n + q.r.length * (q.v.length - 1), 0);
+  return { savollar, maks, odatMaks };
 }
 
 async function cheklov(req) {
@@ -263,7 +290,7 @@ module.exports = async (req, res) => {
     if (r.xato) return send(res, 400, { error: r.xato });
     const at = Date.now();
     const id = at.toString(36) + Math.random().toString(36).slice(2, 6);
-    await redis('HSET', key(bd, bn), id, JSON.stringify({ id, at, kun: today(), sid: p.sid, ism: p.ism, j: r.j, ball: r.ball }));
+    await redis('HSET', key(bd, bn), id, JSON.stringify({ id, at, kun: today(), sid: p.sid, ism: p.ism, j: r.j, ball: r.ball, odat: r.odat }));
     return send(res, 200, { ok: true });
   } catch (e) { return send(res, 500, { error: "Saqlab bo'lmadi, qayta urinib ko'ring" }); }
 };

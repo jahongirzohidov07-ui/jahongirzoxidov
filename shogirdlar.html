@@ -58,6 +58,11 @@
   .bar .b { flex: 1; height: 10px; background: #fff; border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
   .bar .b i { display: block; height: 100%; background: var(--indigo); }
   .bar .c { flex: 0 0 64px; text-align: right; color: var(--soft); }
+  .mrow { padding: 10px 0; border-top: 1px dashed var(--rule); }
+  .mrow:first-of-type { border-top: 0; }
+  .mname { font-weight: 600; font-size: 15px; margin: 8px 0 6px; }
+  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .opt.mini { margin: 0; padding: 8px 10px; font-size: 14px; }
   .kimlar { font-size: 12.5px; color: var(--mut); margin: -2px 0 8px; }
   .bolim { display: inline-block; font-size: 12px; font-weight: 600; color: var(--indigo); background: #E3E7F0; border-radius: 4px; padding: 2px 7px; margin: 0 0 6px; }
   .jav { font-size: 14px; border-top: 1px dashed var(--rule); padding: 6px 0; }
@@ -265,6 +270,18 @@
               rb.addEventListener('change', function () { qoy(si, qi, vi); });
               box.appendChild(el('label', { cls: 'opt' }, [rb, el('span', { text: txt })]));
             });
+          } else if (q.tur === 'matritsa') {
+            var mat = Array.isArray(v) ? v.slice() : [];
+            q.r.forEach(function (qator, ri) {
+              var guruh = el('div', { cls: 'mgrid' });
+              q.v.forEach(function (txt, vi) {
+                var rb = el('input', { type: 'radio', name: 's' + si + 'q' + qi + 'r' + ri, value: String(vi) });
+                if (mat[ri] === vi) rb.checked = true;
+                rb.addEventListener('change', function () { mat[ri] = vi; qoy(si, qi, mat); });
+                guruh.appendChild(el('label', { cls: 'opt mini' }, [rb, el('span', { text: txt })]));
+              });
+              box.appendChild(el('div', { cls: 'mrow', id: 'm-' + si + '-' + ri }, [el('div', { cls: 'mname', text: (ri + 1) + '. ' + qator }), guruh]));
+            });
           }
           body.appendChild(box);
         });
@@ -285,6 +302,16 @@
               xato.textContent = (i + 1) + '-savolda bitta variantni belgilang';
               document.getElementById('savol-' + (i + 1)).scrollIntoView({ behavior: 'smooth', block: 'center' });
               return;
+            }
+            if (s.qismlar[qi].tur === 'matritsa') {
+              var mv = qiymat(i + 1, qi) || [];
+              for (var ri = 0; ri < s.qismlar[qi].r.length; ri++) {
+                if (typeof mv[ri] !== 'number') {
+                  xato.textContent = (i + 1) + '-savolda har bir qatorni belgilang';
+                  document.getElementById('m-' + (i + 1) + '-' + ri).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  return;
+                }
+              }
             }
           }
         }
@@ -370,7 +397,7 @@
         var ikki = [p.kelish ? 'Keldi: ' + p.kelish : '', p.vaqt ? 'Darsdan tashqari: ' + p.vaqt + ' / hafta' : '',
           p.xalaqit ? 'Xalaqit: ' + p.xalaqit + (p.xalaqit_izoh ? ' (' + p.xalaqit_izoh + ')' : '') : ''].filter(Boolean).join(' · ');
         app.appendChild(el('div', { cls: 'card' }, [
-          el('div', { cls: 'top' }, [el('div', { cls: 'qt', text: a.ism + '  ·  ' + a.ball + ' / ' + o.maks + ' ball' }), del]),
+          el('div', { cls: 'top' }, [el('div', { cls: 'qt', text: a.ism + '  ·  ' + a.ball + ' / ' + o.maks + ' ball' + (o.odatMaks ? '  ·  odatlar ' + (a.odat || 0) + ' / ' + o.odatMaks : '') }), del]),
           el('div', { cls: 'mut', text: a.kun + (bir ? ' · ' + bir : '') }),
           ikki ? el('div', { cls: 'mut', text: ikki }) : null,
           p.kutish ? el('div', { cls: 'jav' }, [el('b', { text: 'Dasturdan kutishi: ' }), el('span', { text: p.kutish })]) : null
@@ -391,6 +418,18 @@
                 el('span', { cls: 'b' }, [el('i', { style: 'width:' + Math.round(c / jami * 100) + '%' })]),
                 el('span', { cls: 'c', text: c + ' (' + Math.round(c / jami * 100) + '%)' })]));
               if (kimlar.length) box.appendChild(el('div', { cls: 'kimlar', text: kimlar.join(', ') }));
+            });
+          } else if (q.tur === 'matritsa') {
+            q.r.forEach(function (qator, ri) {
+              var c = q.sanoqlar[ri], jm = c.reduce(function (x, y) { return x + y; }, 0) || 1;
+              box.appendChild(el('div', { cls: 'mname', text: (ri + 1) + '. ' + qator }));
+              q.v.forEach(function (txt, vi) {
+                var kimlar = o.javoblar.filter(function (a) { var rr = a.j && a.j[s.raqam] ? a.j[s.raqam][qi] : null; return Array.isArray(rr) && rr[ri] === vi; }).map(function (a) { return a.ism; });
+                box.appendChild(el('div', { cls: 'bar' }, [el('span', { cls: 't', text: txt }),
+                  el('span', { cls: 'b' }, [el('i', { style: 'width:' + Math.round(c[vi] / jm * 100) + '%' })]),
+                  el('span', { cls: 'c', text: c[vi] + ' (' + Math.round(c[vi] / jm * 100) + '%)' })]));
+                if (kimlar.length) box.appendChild(el('div', { cls: 'kimlar', text: kimlar.join(', ') }));
+              });
             });
           } else {
             o.javoblar.forEach(function (a) {

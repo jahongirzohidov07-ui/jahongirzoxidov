@@ -9,6 +9,7 @@
      jadval  ustunlar (u) va qatorlar soni (q)
      foiz    nomlangan foiz maydonlari (m); raqam yoki "bilmayman"
      variant 4 ta variant (v), chapdan o'ngga 0, 1, 2, 3 ball
+     matritsa qatorlar (r), har biri uchun bitta variant (v); odatlar bali sifatida alohida hisoblanadi
    "bolim" faqat ustoz uchun: shogirdga ko'rsatilmaydi (u bo'lim nomlarini darsda o'rganadi). */
 
 const TESTLAR = {
@@ -18,7 +19,7 @@ const TESTLAR = {
       1: {
         nom: '1-dars holat testi',
         mavzu: 'Richaklar',
-        vaqt: 'Taxminan 15 daqiqa',
+        vaqt: 'Taxminan 20 daqiqa',
         savollar: [
           {
             bolim: 'Shogirdlik',
@@ -32,6 +33,13 @@ const TESTLAR = {
             qismlar: [
               { tur: 'jadval', q: 5, u: ['Kitob', 'Eslab qolgan fikr'], s: "Oxirgi o'qigan 5 ta kitobingizni yozing va har birining yoniga undan eslab qolgan bitta fikrni yozing." },
               { tur: 'variant', s: "Shu kitoblardan konspekt yozganmisiz? Yozgan bo'lsangiz, uni hozir 1 daqiqada topa olasizmi?", v: ['Konspekt yozmaganman', 'Yozganman, qayerdaligini bilmayman', "Topaman, lekin ko'p vaqt ketadi", 'Ha, darrov topaman'] }
+            ]
+          },
+          {
+            bolim: 'Nega, qanday, nima',
+            qismlar: [
+              { tur: 'matn', q: 1, s: 'Oxirgi bir yilda boshlab, oxiriga yetkazmagan ishingiz yoki kursingizni yozing:' },
+              { tur: 'variant', s: 'Boshlagan ishlaringizdan qanchasini oxiriga yetkazasiz?', v: ['Kamini', 'Yarmini', "Ko'pini", 'Deyarli hammasini'] }
             ]
           },
           {
@@ -95,6 +103,16 @@ const TESTLAR = {
             qismlar: [
               { tur: 'royxat', q: 3, s: 'Hayotda hech qachon voz kechmaydigan 3 ta qadriyatingizni yozing:' },
               { tur: 'variant', s: "O'tgan hafta o'zingizga bergan va'dalaringizdan (erta turish, sport, o'qish) nechtasini bajardingiz?", v: ["Va'da bermaganman", 'Kamini', 'Yarmini', 'Deyarli hammasini'] }
+            ]
+          },
+          {
+            bolim: 'Odatlar',
+            qismlar: [
+              {
+                tur: 'matritsa', s: 'Quyidagilarni qanchalik tez-tez qilasiz?',
+                r: ["Kuniga 10 000 qadam yoki sport", "Kitob o'qish", 'Daromad va xarajatni yozib borish', 'Kun qaydlarini yozish', "O'ylash uchun alohida vaqt ajratish (tafakkur)", 'Kunni oldindan rejalashtirish'],
+                v: ['Hech qachon', "Ba'zan", 'Haftada bir necha marta', 'Har kuni']
+              }
             ]
           }
         ]
