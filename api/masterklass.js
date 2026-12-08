@@ -21,7 +21,7 @@ const { NOMLAR, manba } = require('./_lib/manba');
 
 const TADBIR = '2027';
 const KEY = 'masterklass:' + TADBIR;
-const KANAL = 'https://t.me/+n2NtmI7ltKszNmVi';
+const KANAL = 'https://t.me/+6y4bXSGFCJY4Y2Ri';   /* masterklass yopiq guruhi */
 const LIMIT = 6;     /* bitta IP dan ... */
 const WINDOW = 600;  /* ... 10 daqiqada */
 
