@@ -31,6 +31,7 @@
   input:focus, textarea:focus { outline: 2px solid var(--indigo); outline-offset: 1px; border-color: transparent; }
   .row { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; }
   .row > span { flex: 0 0 22px; color: var(--mut); font-size: 14px; }
+  .row > span.yor { flex: 0 0 62px; }
   .jrow { border-left: 3px solid var(--rule); padding-left: 10px; margin: 0 0 12px; }
   .jrow input { margin: 0 0 6px; }
   .foiz { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
@@ -240,9 +241,10 @@
           } else if (q.tur === 'royxat') {
             var arr = Array.isArray(v) ? v.slice() : [];
             for (var k = 0; k < q.q; k++) (function (k) {
-              var inp = el('input', { type: 'text' }); inp.value = arr[k] || '';
+              var inp = el('input', { type: 'text', placeholder: q.ph || '' }); inp.value = arr[k] || '';
               inp.addEventListener('input', function () { arr[k] = inp.value; qoy(si, qi, arr); });
-              box.appendChild(el('div', { cls: 'row' }, [el('span', { text: (k + 1) + ')' }), inp]));
+              var yor = q.y && q.y[k] ? el('span', { cls: 'yor', text: q.y[k] + ':' }) : el('span', { text: (k + 1) + ')' });
+              box.appendChild(el('div', { cls: 'row' }, [yor, inp]));
             })(k);
           } else if (q.tur === 'jadval') {
             var rows = Array.isArray(v) ? v.map(function (r) { return (r || []).slice(); }) : [];
@@ -408,7 +410,7 @@
       o.savollar.forEach(function (s) {
         var body = el('div', { cls: 'qb' }, [el('span', { cls: 'bolim', text: s.bolim })]);
         s.qismlar.forEach(function (q, qi) {
-          var box = el('div', { cls: 'qism' }, [el('div', { cls: 'qt', text: q.s })]);
+          var box = el('div', { cls: 'qism' }, [el('div', { cls: 'qt', text: q.s }), q.ball === false ? el('div', { cls: 'kimlar', text: "Ball qo'yilmaydi: faqat kim qaysi javobni tanlagani" }) : null]);
           if (q.tur === 'variant') {
             var jami = q.sanoq.reduce(function (x, y) { return x + y; }, 0) || 1;
             q.v.forEach(function (txt, vi) {
@@ -437,7 +439,7 @@
               var matn = '';
               if (typeof v === 'string') matn = v;
               else if (Array.isArray(v)) matn = v.map(function (r, i) {
-                var t = Array.isArray(r) ? r.filter(Boolean).join(' : ') : r; return t ? (i + 1) + ') ' + t : '';
+                var t = Array.isArray(r) ? r.filter(Boolean).join(' : ') : r; return t ? (q.y && q.y[i] ? q.y[i] + ': ' : (i + 1) + ') ') + t : '';
               }).filter(Boolean).join('   ');
               else if (v && typeof v === 'object') matn = Object.keys(v).map(function (k) { return k + ': ' + (v[k] || '?') + '%'; }).join(' · ');
               box.appendChild(el('div', { cls: 'jav' }, [el('b', { text: a.ism + ': ' }), matn ? el('span', { text: matn }) : el('span', { cls: 'bosh', text: "bo'sh" })]));

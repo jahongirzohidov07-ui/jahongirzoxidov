@@ -5,10 +5,10 @@
 
    Savol qismlari (qismlar) turlari:
      matn    erkin matn, q = qatorlar soni
-     royxat  raqamlangan qatorlar, q = nechta
+     royxat  raqamlangan qatorlar, q = nechta; y = raqam o'rniga yorliqlar (ixtiyoriy), ph = maslahat matni
      jadval  ustunlar (u) va qatorlar soni (q)
      foiz    nomlangan foiz maydonlari (m); raqam yoki "bilmayman"
-     variant 4 ta variant (v), chapdan o'ngga 0, 1, 2, 3 ball
+     variant 4 ta variant (v), chapdan o'ngga 0, 1, 2, 3 ball; ball: false bo'lsa ballga qo'shilmaydi (faqat sanoq uchun)
      matritsa qatorlar (r), har biri uchun bitta variant (v); odatlar bali sifatida alohida hisoblanadi
    "bolim" faqat ustoz uchun: shogirdga ko'rsatilmaydi (u bo'lim nomlarini darsda o'rganadi). */
 
@@ -113,6 +113,115 @@ const TESTLAR = {
                 r: ["Kuniga 10 000 qadam yoki sport", "Kitob o'qish", 'Daromad va xarajatni yozib borish', 'Kun qaydlarini yozish', "O'ylash uchun alohida vaqt ajratish (tafakkur)", 'Kunni oldindan rejalashtirish'],
                 v: ['Hech qachon', "Ba'zan", 'Haftada bir necha marta', 'Har kuni']
               }
+            ]
+          }
+        ]
+      },
+      2: {
+        nom: '2-dars holat testi',
+        mavzu: 'Shaxsiyat',
+        vaqt: 'Taxminan 30 daqiqa',
+        savollar: [
+          {
+            bolim: "O'zini tanish",
+            qismlar: [
+              { tur: 'royxat', q: 3, s: 'Eng kuchli 3 tomoningizni yozing:' },
+              { tur: 'royxat', q: 3, s: 'Eng zaif 3 tomoningizni yozing:' },
+              { tur: 'variant', s: "Bu ikki ro'yxatni yozish qanchalik oson bo'ldi?", v: ['Yoza olmadim', "Qiyin bo'ldi", "Biroz o'yladim", 'Oson yozdim'] },
+              { tur: 'matn', q: 1, s: "Sizni yaxshi taniydigan odam (ota-ona, do'st) sizning eng zaif tomoningiz deb nimani aytadi?" }
+            ]
+          },
+          {
+            bolim: "Introvert yoki ekstrovert (ballsiz)",
+            qismlar: [
+              { tur: 'variant', ball: false, s: "Ko'p odam bilan bir kun o'tkazgandan keyin o'zingizni qanday his qilasiz?", v: ['Charchayman, yolg\'iz qolgim keladi', 'Biroz charchayman', "Farqi yo'q", "Kuch olaman, yana odamlar orasida bo'lgim keladi"] }
+            ]
+          },
+          {
+            bolim: 'Zaif nuqtalar',
+            qismlar: [
+              { tur: 'matn', q: 2, s: "Oxirgi oyda jahl, qo'rquv, dangasalik yoki biror xohish sabab qilgan (yoki qila olmagan) ishingiz bormi, keyin afsuslangan? Bittasini yozing:" },
+              { tur: 'variant', ball: false, s: "Sizni ko'proq qaysi biri yengadi?", v: ['Jahl', "Qo'rquv", 'Dangasalik', 'Xohish (telefon, ovqat, uyqu)'] },
+              { tur: 'variant', s: "Shunday paytda o'zingizni to'xtata olasizmi?", v: ['Deyarli hech qachon', "Ba'zan", "Ko'pincha", 'Deyarli doim'] }
+            ]
+          },
+          {
+            bolim: 'Hissiy intellekt',
+            qismlar: [
+              { tur: 'variant', s: 'Bir ota-ona yoki mijoz siz bilan baland ovozda, nohaq gapira boshladi. Birinchi 10 soniyada nima qilasiz?', v: ["Men ham ovozimni ko'taraman", "Darrov o'zimni oqlashga tushaman", 'Indamayman, lekin ichimda qaynab ketaman', "Bir oz to'xtab, keyin javob beraman"] },
+              { tur: 'matn', q: 1, s: "O'sha paytda ichingizda nima bo'ladi? Shu tuyg'uni bir-ikki so'z bilan nomlang:" },
+              { tur: 'variant', s: "Hamkasbingiz xafa bo'lib yurganini odatda qachon sezasiz?", v: ['Sezmayman', 'Boshqalar aytganda', "U o'zi aytganda", 'Yuzidan, gapidan darrov sezaman'] }
+            ]
+          },
+          {
+            bolim: "Tanqidni qabul qilish (ballsiz, matnni tahlil qilamiz)",
+            qismlar: [
+              { tur: 'matn', q: 2, s: 'Oxirgi marta kimdir kamchiligingizni yuzingizga aytganini yozing: kim, nima dedi va siz unga nima deb javob berdingiz?' },
+              { tur: 'variant', ball: false, s: "O'sha gapdan keyin nimanidir o'zgartirdingizmi?", v: ["Esimda yo'q", "Yo'q, u noto'g'ri edi", "Yo'q, lekin u to'g'ri edi", "Ha, o'zgartirdim"] },
+              { tur: 'variant', ball: false, s: 'Atrofingizdagilar (rahbar, hamkasb, oila) sizga kamchiligingizni qanchalik tez-tez aytishadi?', v: ['Hech kim aytmaydi', 'Kamdan-kam', "Ba'zan", 'Tez-tez aytishadi'] }
+            ]
+          },
+          {
+            bolim: 'Shaxsiyat qanday shakllanadi',
+            qismlar: [
+              { tur: 'royxat', q: 2, y: ['Yaxshi', 'Yomon'], s: "Oiladan o'tgan, hozir ham sizda bor bitta yaxshi va bitta yomon odatni yozing:" },
+              { tur: 'variant', ball: false, s: "Sizni bugungi odamga aylantirishda eng kuchli ta'sir qaysi bo'lgan?", v: ['Oila', "Do'stlar va atrofdagilar", 'Kitoblar', "Boshdan o'tgan qiyinchiliklar"] },
+              { tur: 'variant', s: "Fe'l-atvoringizdagi biror narsani o'zingiz ataylab o'zgartirganmisiz?", v: ["Yo'q, hech qachon", "O'ylab ko'rganman, lekin qilmaganman", "Bir marta urinib ko'rganman", "Ha, bir nechtasini o'zgartirganman"] }
+            ]
+          },
+          {
+            bolim: 'Oliy maqsad',
+            qismlar: [
+              { tur: 'matn', q: 1, s: 'Hayotda nima uchun intilyapsiz? Bir gapda yozing:' },
+              { tur: 'variant', s: 'Bu savolga oldin javob berganmisiz?', v: ["Hech o'ylamaganman", "O'ylaganman, lekin aniq javobim yo'q", 'Aniq javobim bor, lekin yozmaganman', "Yozib qo'yganman"] },
+              { tur: 'variant', s: "Bugungi kuningizdagi ishlarning qanchasi shu maqsadga xizmat qiladi?", v: ['Bilmayman', 'Kami', 'Yarmi', "Ko'pi"] }
+            ]
+          },
+          {
+            bolim: 'Qadriyat',
+            qismlar: [
+              { tur: 'matn', q: 2, s: "Oxirgi bir oyda o'zingiz muhim deb bilgan narsa (halollik, oila, ilm, hurmat va h.k.) pul, qulaylik yoki boshqalarning gapi bilan to'qnashgan bitta holatni yozing:" },
+              { tur: 'variant', s: 'O\'sha holatda qaysi birini tanladingiz?', v: ['Bunday holat esimga kelmadi', 'Pul yoki qulaylikni', "Ikkalasining o'rtasini", 'Muhim deb bilganimni'] }
+            ]
+          },
+          {
+            bolim: 'Prinsip',
+            qismlar: [
+              { tur: 'royxat', q: 3, ph: 'Men hech qachon ...', s: '"Men hech qachon ... qilmayman" deb aytadigan 3 ta qoidangizni yozing:' },
+              { tur: 'variant', s: 'Oxirgi oyda kimgadir "yo\'q" deganmisiz, "ha" desangiz oson yoki foydali bo\'lsa ham?', v: ['"Yo\'q" deyishga qiynalaman', "Esimda yo'q", 'Bir marta', 'Bir necha marta'] },
+              { tur: 'variant', s: 'Yuqoridagi qoidalaringizdan birortasini oxirgi oyda buzganmisiz?', v: ["Bunday qoidam yo'q", 'Ha, bir necha marta', 'Bir marta', "Yo'q, buzmadim"] }
+            ]
+          },
+          {
+            bolim: 'Xarakter',
+            qismlar: [
+              { tur: 'matn', q: 1, s: "Hech kim ko'rmayotganda boshqacha qiladigan bitta ishingizni yozing (yaxshi yoki yomon bo'lishi mumkin):" },
+              { tur: 'variant', s: "Odamlar oldida va yolg'iz qolganingizda o'zingizni qanchalik bir xil tutasiz?", v: ['Ancha farq qiladi', 'Biroz farq qiladi', 'Deyarli bir xil', "To'liq bir xil"] },
+              { tur: 'variant', s: "Telefoningizda oxirgi bir haftaning ekran vaqtini oching (Sozlamalar → Ekran vaqti yoki Digital Wellbeing). Kuniga o'rtacha qancha?", v: ["6 soatdan ko'p", '4–6 soat', '2–4 soat', '2 soatdan kam'] }
+            ]
+          },
+          {
+            bolim: 'Odat',
+            qismlar: [
+              { tur: 'matn', q: 1, s: "Oxirgi bir yilda boshlab, keyin tashlab qo'ygan bitta odatingizni yozing (sport, kitob, erta turish va h.k.):" },
+              { tur: 'variant', s: 'U qancha davom etdi?', v: ['1 haftadan kam', '1–4 hafta', '1–3 oy', "3 oydan ko'p"] },
+              { tur: 'variant', ball: false, s: "Nega to'xtadi?", v: ['Vaqt topolmadim', 'Esimdan chiqib ketdi', "Natija ko'rinmadi", 'Bir kun qoldirdim, keyin qaytmadim'] }
+            ]
+          },
+          {
+            bolim: 'Sinbook (kunni ko\'rib chiqish)',
+            qismlar: [
+              { tur: 'matn', q: 1, s: 'Kecha qilgan bitta xatongizni yozing (ishda, uyda yoki odamlar bilan):' },
+              { tur: 'variant', s: "Shu xatoni kecha kechqurun o'ylab ko'rganmidingiz yoki hozir esladingizmi?", v: ['Hech narsa esimga kelmadi', 'Hozir esladim', "Kecha o'ylaganman", "Kecha yozib qo'yganman"] },
+              { tur: 'matn', q: 1, s: 'Shu xato takrorlanmasligi uchun ertaga nima qilasiz?' }
+            ]
+          },
+          {
+            bolim: 'Yillik maqsad',
+            qismlar: [
+              { tur: 'royxat', q: 3, s: '2027-yil uchun 3 ta maqsadingizni yozing:' },
+              { tur: 'variant', s: 'Yil oxirida maqsadga yetganingizni qanday bilasiz?', v: ['Bilmayman', 'Sezib qolaman', 'Taxminan bilaman', 'Aniq raqam yoki sana bilan bilaman'] },
+              { tur: 'matn', q: 1, s: 'Shu maqsadlardan biri uchun har kuni nima qilasiz?' }
             ]
           }
         ]

@@ -115,7 +115,7 @@ function tekshir(t, jXom) {
         const x = Number(v);
         if (!Number.isInteger(x) || x < 0 || x >= q.v.length) return { xato: (si + 1) + '-savolda bitta variantni belgilang' };
         chiq[qi] = x;
-        ball += x;
+        if (q.ball !== false) ball += x;
       } else if (q.tur === 'matritsa') {
         const a = Array.isArray(v) ? v : [];
         const r = [];
@@ -161,6 +161,8 @@ function xulosa(t, javoblar) {
           return c;
         });
       }
+      if (q.ball === false) o.ball = false;
+      if (q.y) o.y = q.y;
       if (q.u) o.u = q.u;
       if (q.m) o.m = q.m;
       if (q.q) o.q = q.q;
@@ -168,7 +170,7 @@ function xulosa(t, javoblar) {
     })
   }));
   const qismlar = [].concat(...t.savollar.map(s => s.qismlar));
-  const maks = qismlar.filter(q => q.tur === 'variant').length * 3;
+  const maks = qismlar.filter(q => q.tur === 'variant' && q.ball !== false).length * 3;
   const odatMaks = qismlar.filter(q => q.tur === 'matritsa').reduce((n, q) => n + q.r.length * (q.v.length - 1), 0);
   return { savollar, maks, odatMaks };
 }
