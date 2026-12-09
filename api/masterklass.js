@@ -2,7 +2,9 @@
 /* Maqsad qo'yish masterklassi: ro'yxatdan o'tish (/masterklass).
 
    Ochiq:
-   GET  /api/masterklass               -> {tadbir, maydonlar, kanal}
+   GET  /api/masterklass               -> {tadbir, maydonlar, sorovnoma, kanal}
+   POST /api/masterklass {amal:'sorovnoma', tel, joy, oldin, maqsad, soha, qayerdan, kutish}
+        -> ro'yxatdan o'tgan odamning yozuviga s:{...} qo'shiladi (/masterklass/sorovnoma)
    POST /api/masterklass {ism, tel, yosh, kasb, website, src}
         -> {ok, ism, yangi, kanal}   Telefon raqami bo'yicha: qayta yuborilsa yozuv yangilanadi.
         Yangi ro'yxatda muallifga Telegram'da xabar boradi (bot ulangan bo'lsa).
@@ -32,6 +34,20 @@ const MAYDONLAR = [
   { k: 'kasb', s: 'Kasbingiz yoki nima bilan bandsiz', tur: 'matn', majburiy: true, max: 80, ph: "Masalan: ingliz tili o'qituvchisi, talaba" }
 ];
 
+/* Ikkinchi qadam: Telegram guruhga qo'shilgandan keyin to'ldiriladigan qisqa so'rovnoma */
+const SOROVNOMA = [
+  { k: 'joy', s: 'Qayerda yashaysiz?', tur: 'matn', majburiy: true, max: 60, ph: 'Shahar yoki tuman' },
+  { k: 'oldin', s: "Oldin maqsad qo'yish masterklassimga qatnashganmisiz?", tur: 'variant', majburiy: true,
+    v: ["Yo'q, birinchi marta", 'Ha, bir marta', 'Ha, bir necha marta'] },
+  { k: 'maqsad', s: '2026-yil uchun maqsadlaringizni yozganmidingiz?', tur: 'variant', majburiy: true,
+    v: ["Yo'q, yozmaganman", "O'ylaganman, lekin yozmaganman", 'Yozganman, kamini bajardim', "Yozganman, ko'pini bajardim"] },
+  { k: 'soha', s: "2027-yilda qaysi sohada eng katta o'zgarish xohlaysiz?", tur: 'variant', majburiy: true,
+    v: ['Ish va karyera', 'Pul va moliya', "Sog'liq va sport", 'Oila va munosabatlar', "Ilm va o'qish", 'Ruhiy va diniy hayot'] },
+  { k: 'qayerdan', s: 'Masterklass haqida qayerdan eshitdingiz?', tur: 'variant', majburiy: true,
+    v: ['Instagram', 'Telegram', "Do'stim yoki tanishim aytdi", 'Boshqa'] },
+  { k: 'kutish', s: 'Masterklassdan nima kutasiz? Bir-ikki gap bilan yozing', tur: 'matn', majburiy: true, max: 600, q: 3 }
+];
+
 function clean(s, max) {
   return String(s == null ? '' : s)
     .replace(/\r\n?/g, '\n')
@@ -51,9 +67,9 @@ function telTozala(t) {
   return /^\d{9}$/.test(x) ? x : '';
 }
 
-function tekshir(b) {
+function tekshir(b, ruyxat) {
   const out = {};
-  for (const f of MAYDONLAR) {
+  for (const f of (ruyxat || MAYDONLAR)) {
     const nom = f.s.replace(/ \(ixtiyoriy\)$/, '').replace(/\?$/, '');
     let v = b[f.k];
     if (f.tur === 'tel') {
@@ -100,7 +116,7 @@ module.exports = async (req, res) => {
   const q = req.query || {};
 
   if (req.method === 'GET' && !q.royxat) {
-    return send(res, 200, { tadbir: TADBIR, maydonlar: MAYDONLAR, kanal: KANAL });
+    return send(res, 200, { tadbir: TADBIR, maydonlar: MAYDONLAR, sorovnoma: SOROVNOMA, kanal: KANAL });
   }
 
   if (!configured()) return send(res, 503, { error: 'Baza ulanmagan' });
@@ -117,7 +133,11 @@ module.exports = async (req, res) => {
       MAYDONLAR.filter(f => f.tur === 'variant').forEach(f => {
         sanoq[f.k] = f.v.map(v => ({ v, n: items.filter(x => x[f.k] === v).length }));
       });
-      return send(res, 200, { tadbir: TADBIR, items, maydonlar: MAYDONLAR, sanoq, manbalar: NOMLAR });
+      const javobli = items.filter(x => x.s);
+      SOROVNOMA.filter(f => f.tur === 'variant').forEach(f => {
+        sanoq['s.' + f.k] = f.v.map(v => ({ v, n: javobli.filter(x => x.s[f.k] === v).length }));
+      });
+      return send(res, 200, { tadbir: TADBIR, items, maydonlar: MAYDONLAR, sorovnoma: SOROVNOMA, sorovnomaSoni: javobli.length, sanoq, manbalar: NOMLAR });
     } catch (e) { return send(res, 500, { error: 'redis' }); }
   }
 
@@ -135,6 +155,25 @@ module.exports = async (req, res) => {
   if (req.method === 'POST') {
     const b = await readJson(req);
     if (b.website) return send(res, 200, { ok: true, kanal: KANAL });   /* bot to'ldirgan yashirin maydon */
+
+    if (b.amal === 'sorovnoma') {
+      const tel = telTozala(b.tel);
+      if (!tel) return send(res, 400, { error: "Telefon raqamini to'liq yozing (9 ta raqam)" });
+      const ts = tekshir(b, SOROVNOMA);
+      if (ts.xato) return send(res, 400, { error: ts.xato });
+      try {
+        const rl = 'mkrl:' + clientIp(req);
+        const n = Number(await redis('INCR', rl)) || 0;
+        if (n === 1) await redis('EXPIRE', rl, WINDOW);
+        if (n > LIMIT) return send(res, 429, { error: "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring" });
+        const rec = parse(await redis('HGET', KEY, tel));
+        if (!rec) return send(res, 404, { error: "Bu raqam bilan ro'yxatdan o'tilmagan. Ro'yxatdan o'tgan raqamingizni yozing yoki avval ro'yxatdan o'ting: jahongirzoxidov.uz/masterklass" });
+        rec.s = Object.assign({}, ts.p, { at: new Date().toISOString() });
+        await redis('HSET', KEY, tel, JSON.stringify(rec));
+        return send(res, 200, { ok: true, ism: rec.ism, kanal: KANAL });
+      } catch (e) { return send(res, 500, { error: 'redis' }); }
+    }
+
     const t = tekshir(b);
     if (t.xato) return send(res, 400, { error: t.xato });
 
@@ -151,6 +190,7 @@ module.exports = async (req, res) => {
         yangilandi: eski ? now : '',
         src: eski && eski.src ? eski.src : manba(b.src)
       });
+      if (eski && eski.s) m.s = eski.s;   /* so'rovnoma javoblari saqlanib qolsin */
       await redis('HSET', KEY, m.tel, JSON.stringify(m));
       if (!eski) {
         const jami = Number(await redis('HLEN', KEY)) || 1;

@@ -250,7 +250,7 @@
 
     <section id="mkSec">
       <h2>Masterklasslar <small id="mkCount"></small></h2>
-      <p class="mk-link">Ro'yxatdan o'tish linki: <code>jahongirzoxidov.uz/masterklass</code></p>
+      <p class="mk-link">Ro'yxatdan o'tish linki: <code>jahongirzoxidov.uz/masterklass</code> · So'rovnoma (guruhga tashlanadi): <code>jahongirzoxidov.uz/masterklass/sorovnoma</code></p>
       <div class="mk-bar">
         <a class="btn" href="/masterklass" target="_blank" rel="noopener">Ro'yxat sahifasini ochish</a>
         <button class="btn" id="mkCsv" type="button">Excel (CSV)</button>
@@ -505,7 +505,7 @@
   function renderMk() {
     const box = document.getElementById('mkList');
     const all = mk.items || [];
-    document.getElementById('mkCount').textContent = (mk.tadbir ? mk.tadbir + ' · ' : '') + all.length + ' kishi';
+    document.getElementById('mkCount').textContent = (mk.tadbir ? mk.tadbir + ' · ' : '') + all.length + " kishi · so'rovnoma: " + (mk.sorovnomaSoni || 0);
     const f = document.getElementById('mkQidir').value.trim().toLowerCase();
     const fd = f.replace(/\s/g, '');
     const rows = all.filter(m => !f || [m.ism, m.kasb].join(' ').toLowerCase().includes(f) || (fd && String(m.tel).includes(fd)));
@@ -515,14 +515,16 @@
       <div class="mur">
         <div class="mur-h"><b>${esc(m.ism)}</b>${m.yosh ? '<span>' + esc(m.yosh) + ' yosh</span>' : ''}<span class="mur-vaqt">${vaqt(m.at)}</span></div>
         <div class="mur-meta"><a href="tel:+998${esc(m.tel)}">${esc(telKor(m.tel))}</a>${m.kasb ? ' · ' + esc(m.kasb) : ''}${m.src ? ' · qayerdan: ' + esc(manbaNom(m.src, mk.manbalar)) : ''}</div>
+        ${m.s ? '<div class="mur-meta">' + esc(m.s.joy) + ' · soha: ' + esc(m.s.soha) + ' · 2026 maqsadi: ' + esc(m.s.maqsad) + ' · oldin: ' + esc(m.s.oldin) + ' · eshitgan: ' + esc(m.s.qayerdan) + '</div>' + (m.s.kutish ? '<p class="mur-x">' + esc(m.s.kutish) + '</p>' : '') : '<div class="mur-meta">So\'rovnoma to\'ldirilmagan</div>'}
       </div>`).join('') + '</div>';
   }
   function mkCsv() {
     const cols = (mk.maydonlar || []).map(f => f.k);
     const q = v => { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    const head = ['Sana'].concat((mk.maydonlar || []).map(f => f.s)).concat(['Saytga qayerdan kelgan']);
+    const scols = (mk.sorovnoma || []).map(f => f.k);
+    const head = ['Sana'].concat((mk.maydonlar || []).map(f => f.s)).concat(['Saytga qayerdan kelgan']).concat((mk.sorovnoma || []).map(f => f.s));
     const rows = [head.map(q).join(';')].concat((mk.items || []).map(m =>
-      [vaqt(m.at)].concat(cols.map(k => k === 'tel' ? telKor(m.tel) : m[k])).concat([manbaNom(m.src, mk.manbalar)]).map(q).join(';')));
+      [vaqt(m.at)].concat(cols.map(k => k === 'tel' ? telKor(m.tel) : m[k])).concat([manbaNom(m.src, mk.manbalar)]).concat(scols.map(k => m.s ? m.s[k] : '')).map(q).join(';')));
     const blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'masterklass-' + (mk.tadbir || 'royxat') + '.csv';
