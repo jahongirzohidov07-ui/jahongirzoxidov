@@ -70,6 +70,21 @@
   .jav b { font-weight: 600; }
   .bosh { color: var(--mut); font-style: italic; }
   .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  /* temperament */
+  .tm-p { margin: 0 0 8px; }
+  .tm-p:last-child { margin-bottom: 0; }
+  .tm-prog { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; background: var(--bg); padding: 8px 0; margin: 0 0 6px; }
+  .tm-prog .b { flex: 1; height: 8px; background: #fff; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+  .tm-prog .b i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .2s; }
+  .tm-prog .c { flex: 0 0 auto; font-size: 13px; font-weight: 600; color: var(--soft); }
+  .tm-sh { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 2px 0 10px; }
+  .tm-b { padding: 11px 0; background: #fff; color: var(--ink); border: 1px solid var(--rule); font-size: 17px; }
+  .tm-b.on { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .tm-h { font-size: 13.5px; color: var(--soft); margin: 0 0 3px; }
+  .tm-h b { display: inline-block; width: 18px; color: var(--indigo); }
+  .tm-bosh { border-color: var(--err); box-shadow: inset 0 0 0 1px var(--err); }
+  .tm-jg { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; font-size: 13px; color: var(--soft); margin: 8px 0 4px; }
+  .tm-jg div { display: flex; justify-content: space-between; border-bottom: 1px dotted var(--rule); padding: 2px 0; }
   select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--rule); background: #fff; max-width: 100%; }
 </style>
 </head>
@@ -112,6 +127,10 @@
           el('div', { cls: 'qt', text: t.nom })
         ]));
       });
+      app.appendChild(el('a', { cls: 'card test-link', href: '/shogirdlar/temperament' }, [
+        el('div', { cls: 'k', text: 'Shogirdlik dasturi · 2-dars' }),
+        el('div', { cls: 'qt', text: 'Temperament testi' })
+      ]));
     }).catch(function () { tozala(); app.appendChild(el('p', { cls: 'xato', text: "Yuklab bo'lmadi. Internetni tekshirib, sahifani yangilang." })); });
   }
 
@@ -381,6 +400,7 @@
       });
       sel.addEventListener('change', function () { var p = sel.value.split('|'); yukla(p[0], Number(p[1])); });
       app.appendChild(el('div', { cls: 'top' }, [el('div', { cls: 'k', text: 'Shogirdlar · natijalar' }), sel]));
+      app.appendChild(el('p', {}, [el('a', { href: '/shogirdlar/temperament/natija', text: 'Temperament natijalari →' })]));
       app.appendChild(el('h1', { text: o.nom }));
       app.appendChild(el('p', { cls: 'mut', text: o.dastur + ' · ' + o.soni + ' ta javob' }));
       if (!o.soni) { app.appendChild(el('div', { cls: 'izoh', text: "Hali hech kim to'ldirmagan. Test havolasi: " + location.origin + (o.d === 'shogirdlik' ? '/shogirdlar/' + o.n : '/shogirdlar/' + o.d + '/' + o.n) })); return; }
@@ -452,9 +472,272 @@
     }
   }
 
+  /* ---------- Temperament testi (2-dars o'rtasida) ---------- */
+  var LS_TM = 'jz_tm';          /* qoralama: {j: {gapIndeks: 1..5}} */
+  var LS_TMN = 'jz_tm_natija';  /* oxirgi natija: {profil, tur, at, f} */
+  var SHKALA = ['Umuman men emas', 'Ko\'proq men emas', 'Ba\'zan', 'Ko\'proq men', 'Aynan men'];
+
+  function tmOchiq(davom) {
+    fetch('/api/holat?temperament=1').then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); }).then(davom).catch(function () {
+      tozala(); app.appendChild(el('p', { cls: 'xato', text: "Yuklab bo'lmadi. Internetni tekshirib, sahifani yangilang." }));
+    });
+  }
+
+  function turTartib(tur) {
+    return Object.keys(tur).map(function (k) { return { k: k, f: tur[k] }; }).sort(function (a, b) { return b.f - a.f; });
+  }
+  function turSarlavha(tur, T) {
+    var t = turTartib(tur);
+    var yaqin = t.filter(function (o) { return t[0].f - o.f <= 12; });
+    var nom = function (o, i) { return i ? T[o.k].n.toLowerCase() : T[o.k].n; };
+    if (yaqin.length >= 4) return 'Aniq ustun tur yo\'q';
+    if (yaqin.length === 3) return nom(yaqin[0], 0) + ', ' + nom(yaqin[1], 1) + ' va ' + nom(yaqin[2], 2) + ' aralash';
+    if (yaqin.length === 2) return nom(yaqin[0], 0) + ' va ' + nom(yaqin[1], 1) + ' aralash';
+    return 'Ko\'proq ' + T[t[0].k].n.toLowerCase();
+  }
+  function bar(t, foiz, c, kichik) {
+    return el('div', { cls: 'bar' }, [
+      el('span', { cls: 't' }, [document.createTextNode(t), kichik ? el('div', { cls: 'kimlar', text: kichik }) : null]),
+      el('span', { cls: 'b' }, [el('i', { style: 'width:' + Math.max(0, Math.min(100, foiz)) + '%' })]),
+      el('span', { cls: 'c', text: c })
+    ]);
+  }
+
+  function temperamentKor() {
+    document.title = 'Temperament testi · Shogirdlar';
+    shogirdBilan(function (sh) {
+      tmOchiq(function (D) {
+        var n = lsGet(LS_TMN);
+        if (n && n.sid === sh.sid && n.profil) return tmNatijaChiz(D, sh, n);
+        tmTestChiz(D, sh);
+      });
+    });
+  }
+
+  function tmTestChiz(D, sh) {
+    var q = lsGet(LS_TM) || {};
+    var j = q.sid === sh.sid && q.j ? q.j : {};
+    function saqla() { lsSet(LS_TM, { sid: sh.sid, j: j }); }
+    var jami = D.gaplar.length;
+
+    tozala(); window.scrollTo(0, 0);
+    app.appendChild(el('div', { cls: 'k', text: 'Shogirdlik dasturi · 2-dars' }));
+    app.appendChild(el('h1', { text: 'Temperament testi' }));
+    app.appendChild(el('div', { cls: 'mut', text: '40 ta gap · taxminan 8–10 daqiqa' }));
+    var chiq = el('button', { type: 'button', cls: 'ikkinchi', text: 'Bu men emasman' });
+    chiq.addEventListener('click', function () { lsSet(LS_SH, null); lsSet(LS_TM, null); lsSet(LS_TMN, null); temperamentKor(); });
+    app.appendChild(el('div', { cls: 'card top' }, [el('div', {}, [el('div', { cls: 'mut', text: 'Siz:' }), el('div', { cls: 'qt', text: sh.ism })]), chiq]));
+    app.appendChild(el('div', { cls: 'izoh' }, [
+      el('p', { cls: 'tm-p', text: "Bu test tug'ma fe'l-atvoringizni, ya'ni temperamentingizni ko'rsatadi. To'g'ri yoki noto'g'ri javob yo'q." }),
+      el('p', { cls: 'tm-p', text: "Har gapda 1 dan 5 gacha bitta raqamni bosing. 1: umuman men emas. 5: aynan men. Har gapning tagida 1 va 5 nimani anglatishi yozilgan, o'qib keyin bosing. Ba'zi gaplar teskari yozilgan, shoshilmang." }),
+      el('p', { cls: 'tm-p', text: "Qanday bo'lishni xohlashingizga emas, odatda qanday ekaningizga qarab javob bering. Natijani faqat o'zingiz va ustozingiz ko'rasiz." })
+    ]));
+
+    var prog = el('div', { cls: 'tm-prog' }, [el('span', { cls: 'b' }, [el('i', {})]), el('span', { cls: 'c' })]);
+    app.appendChild(prog);
+    function progYangila() {
+      var s = Object.keys(j).length;
+      prog.querySelector('i').style.width = Math.round(s / jami * 100) + '%';
+      prog.querySelector('.c').textContent = s + ' / ' + jami;
+    }
+
+    D.gaplar.forEach(function (g, t) {
+      var tugmalar = el('div', { cls: 'tm-sh' });
+      var karta = el('section', { cls: 'card tm-g', id: 'tm-' + g.i }, [
+        el('div', { cls: 'qh' }, [el('div', { cls: 'qn', text: String(t + 1) }), el('div', { cls: 'qb' }, [
+          el('div', { cls: 'qt', text: g.s }),
+          tugmalar,
+          el('div', { cls: 'tm-h' }, [el('b', { text: '1 ' }), document.createTextNode(g.h1)]),
+          el('div', { cls: 'tm-h' }, [el('b', { text: '5 ' }), document.createTextNode(g.h5)])
+        ])])
+      ]);
+      [1, 2, 3, 4, 5].forEach(function (v) {
+        var b = el('button', { type: 'button', cls: 'tm-b' + (j[g.i] === v ? ' on' : ''), 'aria-label': v + ': ' + SHKALA[v - 1], text: String(v) });
+        b.addEventListener('click', function () {
+          j[g.i] = v; saqla(); progYangila();
+          Array.prototype.forEach.call(tugmalar.children, function (x) { x.classList.toggle('on', x === b); });
+          karta.classList.remove('tm-bosh');
+        });
+        tugmalar.appendChild(b);
+      });
+      app.appendChild(karta);
+    });
+    progYangila();
+
+    var hp = el('input', { type: 'text', cls: 'hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
+    var xato = el('div', { cls: 'xato', role: 'alert' });
+    var btn = el('button', { type: 'button', text: 'Natijani ko\'rish' });
+    app.appendChild(hp); app.appendChild(xato); app.appendChild(btn);
+
+    btn.addEventListener('click', function () {
+      xato.textContent = '';
+      for (var t = 0; t < D.gaplar.length; t++) {
+        var g = D.gaplar[t];
+        if (typeof j[g.i] !== 'number') {
+          var k = document.getElementById('tm-' + g.i);
+          k.classList.add('tm-bosh');
+          xato.textContent = (t + 1) + '-gapga javob bering';
+          k.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
+      btn.disabled = true; btn.textContent = 'Hisoblanmoqda...';
+      fetch('/api/holat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amal: 'temperament', sid: sh.sid, j: j, website: hp.value }) })
+        .then(function (r) { return r.json().then(function (o) { return { ok: r.ok, s: r.status, o: o }; }); })
+        .then(function (x) {
+          if (x.s === 401) { lsSet(LS_SH, null); return temperamentKor(); }
+          if (!x.ok) throw new Error(x.o.error || 'xato');
+          var n = { sid: sh.sid, profil: x.o.profil, tur: x.o.tur, at: x.o.at };
+          lsSet(LS_TMN, n); lsSet(LS_TM, null);
+          tmNatijaChiz(D, sh, n);
+        })
+        .catch(function (e) {
+          btn.disabled = false; btn.textContent = 'Natijani ko\'rish';
+          xato.textContent = e.message && e.message !== 'Failed to fetch' ? e.message : "Yuborib bo'lmadi. Internetni tekshirib, qayta bosing. Javoblaringiz telefonda saqlanib turibdi.";
+        });
+    });
+  }
+
+  function tmNatijaChiz(D, sh, n) {
+    var T = D.turlar;
+    var tartib = turTartib(n.tur);
+    tozala(); window.scrollTo(0, 0);
+    app.appendChild(el('div', { cls: 'k', text: 'Temperament · ' + sh.ism }));
+    app.appendChild(el('h1', { text: turSarlavha(n.tur, T) }));
+    app.appendChild(el('p', { cls: 'mut', text: "Ko'pchilikda 2 yoki 3 tur aralash bo'ladi. Pastda sizdagi ulushi." }));
+
+    var tc = el('div', { cls: 'card' });
+    tartib.forEach(function (o) { tc.appendChild(bar(T[o.k].n, o.f, o.f + '%')); });
+    app.appendChild(tc);
+
+    tartib.filter(function (o, i) { return i === 0 || o.f >= 25; }).forEach(function (o) {
+      var t = T[o.k];
+      app.appendChild(el('div', { cls: 'card' }, [
+        el('div', { cls: 'qt', text: t.n + ' · ' + o.f + '%' }),
+        el('p', { cls: 'tm-p', text: t.tavsif }),
+        el('div', { cls: 'jav' }, [el('b', { text: 'Kuchli tomoni: ' }), el('span', { text: t.kuchli })]),
+        el('div', { cls: 'jav' }, [el('b', { text: 'Ehtiyot bo\'ling: ' }), el('span', { text: t.xavf })]),
+        el('div', { cls: 'jav' }, [el('b', { text: 'Maslahat: ' }), el('span', { text: t.maslahat })])
+      ]));
+    });
+
+    app.appendChild(el('h2', { text: '10 jihat' }));
+    var jc = el('div', { cls: 'card' });
+    D.jihatlar.forEach(function (d, i) { jc.appendChild(bar(d.n, n.profil[i], n.profil[i] + '%', d.iz)); });
+    app.appendChild(jc);
+
+    app.appendChild(el('div', { cls: 'izoh', text: "Bu yorliq emas. Temperament tug'ma moyillik, xarakterni esa tarbiya va odat bilan o'zingiz qurasiz. Test taxminiy: natijangizni sizni yaxshi taniydigan odam bilan solishtirib ko'ring." }));
+
+    app.appendChild(el('h2', { text: 'Natijangizga qo\'shilasizmi?' }));
+    var fikr = typeof n.f === 'number' ? n.f : null;
+    var fc = el('div', { cls: 'card' });
+    ['Ha, aynan men', 'Qisman', "Yo'q, men boshqacha"].forEach(function (txt, vi) {
+      var rb = el('input', { type: 'radio', name: 'tmf' });
+      if (fikr === vi) rb.checked = true;
+      rb.addEventListener('change', function () { fikr = vi; });
+      fc.appendChild(el('label', { cls: 'opt' }, [rb, el('span', { text: txt })]));
+    });
+    var ta = el('textarea', { rows: '3', placeholder: "Nimasi to'g'ri keldi, nimasi kelmadi? (ixtiyoriy)" });
+    ta.value = n.izoh || '';
+    var fx = el('div', { cls: 'xato', role: 'alert' });
+    var fb = el('button', { type: 'button', text: 'Saqlash' });
+    fb.addEventListener('click', function () {
+      fx.textContent = '';
+      if (fikr === null) { fx.textContent = 'Bitta variantni belgilang'; return; }
+      fb.disabled = true;
+      post({ amal: 'tfikr', sid: sh.sid, f: fikr, izoh: ta.value }).then(function () {
+        n.f = fikr; n.izoh = ta.value; lsSet(LS_TMN, n);
+        fb.textContent = 'Saqlandi ✓';
+      }).catch(function (e) { fb.disabled = false; fx.textContent = e.message; });
+    });
+    fc.appendChild(ta); fc.appendChild(fx); fc.appendChild(fb);
+    app.appendChild(fc);
+
+    var qayta = el('button', { type: 'button', cls: 'ikkinchi', text: 'Testni qaytadan topshirish' });
+    qayta.addEventListener('click', function () { lsSet(LS_TMN, null); tmTestChiz(D, sh); });
+    app.appendChild(el('p', {}, [qayta]));
+  }
+
+  /* ---------- Temperament natijalari (faqat PIN bilan) ---------- */
+  function temperamentNatija() {
+    document.title = 'Temperament natijalari · Shogirdlar';
+    if (!pin()) return pinSora();
+    fetch('/api/holat?temperament=1&natija=1', { headers: { 'x-admin-pin': pin() } })
+      .then(function (r) { return r.json().then(function (o) { return { s: r.status, o: o }; }); })
+      .then(function (x) {
+        if (x.s === 401 || x.s === 429) { setPin(''); return pinSora(x.o.error); }
+        if (x.s !== 200) throw new Error(x.o.error || 'xato');
+        chiz(x.o);
+      })
+      .catch(function (e) { tozala(); app.appendChild(el('p', { cls: 'xato', text: e.message })); });
+
+    function pinSora(xabar) {
+      tozala();
+      app.appendChild(el('h1', { text: 'Temperament natijalari' }));
+      var inp = el('input', { type: 'text', inputmode: 'numeric', placeholder: 'PIN', autocomplete: 'off' });
+      var b = el('button', { type: 'button', text: 'Kirish' });
+      b.addEventListener('click', function () { setPin(inp.value.trim()); temperamentNatija(); });
+      app.appendChild(el('div', { cls: 'card' }, [inp, el('div', { cls: 'xato', text: xabar || '' }), b]));
+    }
+
+    function chiz(o) {
+      var T = o.turlar;
+      tozala();
+      app.appendChild(el('div', { cls: 'top' }, [el('div', { cls: 'k', text: 'Shogirdlar · temperament' }), el('a', { href: '/shogirdlar/natija', text: 'Holat testlari →' })]));
+      app.appendChild(el('h1', { text: 'Temperament natijalari' }));
+      app.appendChild(el('p', { cls: 'mut', text: o.soni + ' ta shogird' }));
+      if (!o.soni) { app.appendChild(el('div', { cls: 'izoh', text: 'Hali hech kim topshirmagan. Havola: ' + location.origin + '/shogirdlar/temperament' })); return; }
+
+      /* guruh: asosiy tur bo'yicha sanoq va o'rtacha ulush */
+      var sanoq = {}, orta = {}, prof = o.jihatlar.map(function () { return 0; });
+      Object.keys(T).forEach(function (k) { sanoq[k] = 0; orta[k] = 0; });
+      o.natijalar.forEach(function (a) {
+        sanoq[turTartib(a.tur)[0].k]++;
+        Object.keys(T).forEach(function (k) { orta[k] += a.tur[k] || 0; });
+        a.profil.forEach(function (v, i) { prof[i] += v; });
+      });
+      app.appendChild(el('h2', { text: 'Guruh' }));
+      var g = el('div', { cls: 'card' }, [el('div', { cls: 'kimlar', text: "Asosiy turi bo'yicha necha kishi · o'rtacha ulush" })]);
+      turTartib(orta).forEach(function (x) {
+        var o2 = Math.round(orta[x.k] / o.soni);
+        g.appendChild(bar(T[x.k].n, o2, sanoq[x.k] + ' kishi · ' + o2 + '%'));
+      });
+      app.appendChild(g);
+      var gp = el('div', { cls: 'card' }, [el('div', { cls: 'kimlar', text: "10 jihat bo'yicha guruh o'rtachasi" })]);
+      o.jihatlar.forEach(function (d, i) { var v = Math.round(prof[i] / o.soni); gp.appendChild(bar(d.n, v, v + '%')); });
+      app.appendChild(gp);
+
+      app.appendChild(el('h2', { text: 'Shogirdlar' }));
+      o.natijalar.forEach(function (a) {
+        var p = a.p || {};
+        var del = el('button', { type: 'button', cls: 'ikkinchi', text: "O'chirish" });
+        del.addEventListener('click', function () {
+          if (!window.confirm(a.ism + " natijasini o'chirasizmi? Qaytarib bo'lmaydi.")) return;
+          fetch('/api/holat?tsid=' + encodeURIComponent(a.sid), { method: 'DELETE', headers: { 'x-admin-pin': pin() } })
+            .then(function () { temperamentNatija(); });
+        });
+        var bir = [p.yosh !== '' && p.yosh != null ? p.yosh + ' yosh' : '', p.kasb, p.tel ? '+998 ' + p.tel : ''].filter(Boolean).join(' · ');
+        var c = el('div', { cls: 'card' }, [
+          el('div', { cls: 'top' }, [el('div', { cls: 'qt', text: a.ism + ' · ' + turSarlavha(a.tur, T) }), del]),
+          el('div', { cls: 'mut', text: a.kun + (bir ? ' · ' + bir : '') })
+        ]);
+        turTartib(a.tur).forEach(function (x) { c.appendChild(bar(T[x.k].n, x.f, x.f + '%')); });
+        c.appendChild(el('div', { cls: 'tm-jg' }, o.jihatlar.map(function (d, i) {
+          return el('div', {}, [el('span', { text: d.n }), el('b', { text: String(a.profil[i]) })]);
+        })));
+        if (typeof a.f === 'number') c.appendChild(el('div', { cls: 'jav' }, [el('b', { text: 'Qo\'shiladimi: ' }), el('span', { text: o.fikrlar[a.f] + (a.izoh ? '. ' + a.izoh : '') })]));
+        else c.appendChild(el('div', { cls: 'jav bosh', text: "Qo'shiladimi: javob bermagan" }));
+        if (a.avval && a.avval.tur) c.appendChild(el('div', { cls: 'kimlar', text: 'Oldingi (' + a.avval.kun + '): ' + turTartib(a.avval.tur).map(function (x) { return T[x.k].n + ' ' + x.f; }).join(' · ') }));
+        app.appendChild(c);
+      });
+    }
+  }
+
   /* ---------- Yo'naltirish ---------- */
   if (!qism.length) royxatKor();
   else if (qism[0] === 'natija') natijaKor();
+  else if (qism[0] === 'temperament') { if (qism[1] === 'natija') temperamentNatija(); else temperamentKor(); }
   else if (/^\d+$/.test(qism[0])) testKor('shogirdlik', Number(qism[0]));
   else if (qism.length > 1 && /^\d+$/.test(qism[1])) testKor(qism[0], Number(qism[1]));
   else royxatKor();

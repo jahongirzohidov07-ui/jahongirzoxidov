@@ -289,6 +289,52 @@ module.exports = {
       "s": "Shaxsiyat qanday shakllanadi va qanday rivojlantiriladi?"
     },
     {
+      "t": "bullets",
+      "color": "orange",
+      "icon": "🧪",
+      "k": "Mashq · 10 daqiqa",
+      "h": "Temperamentingizni *aniqlang*",
+      "all": true,
+      "items": [
+        "Telefoningizda oching: *jahongirzoxidov.uz/shogirdlar/temperament*",
+        "40 ta gap. Har birida 1 dan 5 gacha bitta raqamni bosing.",
+        "Qanday bo‘lishni xohlashingizga emas, odatda qanday ekaningizga qarab javob bering.",
+        "Natija chiqqach, eng yuqori ikki turingizni daftarga yozing."
+      ],
+      "note": "To‘g‘ri yoki noto‘g‘ri javob yo‘q. Natijani faqat o‘zingiz va ustozingiz ko‘rasiz."
+    },
+    {
+      "t": "grid",
+      "color": "green",
+      "icon": "🧬",
+      "k": "Temperament · 4 tur",
+      "h": "Temperament *tug‘ma*, xarakter esa tarbiya bilan quriladi",
+      "cols": 4,
+      "items": [
+        {
+          "icon": "🔥",
+          "h": "Xolerik",
+          "p": "Tez qaror qiladi, tashabbusni oladi, ichida tez qiziydi. Xavf: jahl ustidagi qaror."
+        },
+        {
+          "icon": "☀️",
+          "h": "Sangvinik",
+          "p": "Odamlarga ochiq, yangilikni yoqtiradi, tez tinchlanadi. Xavf: boshlab, oxiriga yetkazmaslik."
+        },
+        {
+          "icon": "🌊",
+          "h": "Flegmatik",
+          "p": "Bosiq, chidamli, bir maromda ishlaydi. Xavf: sekin boshlash, o‘zgarishdan qochish."
+        },
+        {
+          "icon": "🌙",
+          "h": "Melanxolik",
+          "p": "Sezgir, chuqur o‘ylaydi. Xavf: xavotir, og‘ir gapni uzoq ko‘tarib yurish."
+        }
+      ],
+      "note": "Ko‘pchilikda *2 yoki 3 tur aralash* bo‘ladi. Hech biri yomon emas: har birining kuchi ham, xavfi ham bor."
+    },
+    {
       "t": "gallery",
       "color": "green",
       "k": "How · shaxsiyat qanday shakllanadi?",
