@@ -515,7 +515,7 @@
       <div class="mur">
         <div class="mur-h"><b>${esc(m.ism)}</b>${m.yosh ? '<span>' + esc(m.yosh) + ' yosh</span>' : ''}<span class="mur-vaqt">${vaqt(m.at)}</span></div>
         <div class="mur-meta"><a href="tel:+998${esc(m.tel)}">${esc(telKor(m.tel))}</a>${m.kasb ? ' · ' + esc(m.kasb) : ''}${m.src ? ' · qayerdan: ' + esc(manbaNom(m.src, mk.manbalar)) : ''}</div>
-        ${m.s ? '<div class="mur-meta">' + esc(m.s.joy) + ' · soha: ' + esc(m.s.soha) + ' · 2026 maqsadi: ' + esc(m.s.maqsad) + ' · oldin: ' + esc(m.s.oldin) + ' · eshitgan: ' + esc(m.s.qayerdan) + '</div>' + (m.s.kutish ? '<p class="mur-x">' + esc(m.s.kutish) + '</p>' : '') : '<div class="mur-meta">So\'rovnoma to\'ldirilmagan</div>'}
+        ${m.s ? '<div class="mur-meta">' + esc(m.s.joy) + ' · soha: ' + esc([].concat(m.s.soha || []).join(', ')) + ' · 2026 maqsadi: ' + esc(m.s.maqsad) + ' · oldin: ' + esc(m.s.oldin) + ' · eshitgan: ' + esc(m.s.qayerdan) + (m.s.kuzatish ? ' · kuzatish guruhi: ' + esc(m.s.kuzatish) : '') + '</div>' + (m.s.tosiq ? '<p class="mur-x"><b>Xalaqit bergan:</b> ' + esc(m.s.tosiq) + '</p>' : '') + (m.s.kutish ? '<p class="mur-x"><b>Kutishi:</b> ' + esc(m.s.kutish) + '</p>' : '') : '<div class="mur-meta">So\'rovnoma to\'ldirilmagan</div>'}
       </div>`).join('') + '</div>';
   }
   function mkCsv() {
@@ -524,7 +524,7 @@
     const scols = (mk.sorovnoma || []).map(f => f.k);
     const head = ['Sana'].concat((mk.maydonlar || []).map(f => f.s)).concat(['Saytga qayerdan kelgan']).concat((mk.sorovnoma || []).map(f => f.s));
     const rows = [head.map(q).join(';')].concat((mk.items || []).map(m =>
-      [vaqt(m.at)].concat(cols.map(k => k === 'tel' ? telKor(m.tel) : m[k])).concat([manbaNom(m.src, mk.manbalar)]).concat(scols.map(k => m.s ? m.s[k] : '')).map(q).join(';')));
+      [vaqt(m.at)].concat(cols.map(k => k === 'tel' ? telKor(m.tel) : m[k])).concat([manbaNom(m.src, mk.manbalar)]).concat(scols.map(k => { const v = m.s ? m.s[k] : ''; return Array.isArray(v) ? v.join(', ') : v; })).map(q).join(';')));
     const blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'masterklass-' + (mk.tadbir || 'royxat') + '.csv';
