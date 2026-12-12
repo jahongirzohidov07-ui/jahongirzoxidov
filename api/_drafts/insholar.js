@@ -276,7 +276,7 @@ module.exports = [
       "## Xodimga: «boringiz»ni o'stiring",
       "Agar «bori»ngiz 10 bo'lgan xodim bo'lsangiz, oldingizda ikki yo'l bor.",
       "Birinchisi: 10 ning 10 tasini berishga urinish. Ko'proq ishlash, ko'proq charchash. Bu yo'l ham yaxshi, lekin u 10 da tugaydi. Qancha urinsangiz ham, bor narsangizdan ortig'ini bera olmaysiz.",
-      "Ikkinchisi: «bor»ni o'stirish. 10 ni 15 ga, keyin 20 ga yetkazish. Bu yo'lning oxiri yo'q.",
+      "Ikkinchisi: «bori»ngizni o'stirish. 10 ni 15 ga, keyin 20 ga yetkazish. Bu yo'lning oxiri yo'q.",
       "«Bor» qanday o'sadi? Ustoz bo'lsangiz, o'zingizdan kuchli hamkasbning darsiga kirib o'tiring. O'z darsingizni telefonga yozib olib, keyin tomosha qiling. Sohangiz bo'yicha kitob o'qing, kurslarga boring. O'quvchilar nega ketayotganini ulardan o'zingiz so'rang. Har bir yangi usul «boringiz»ga bittadan qo'shiladi.",
       "«Borimni beryapman» degan gap sizning halolligingizni ko'rsatadi, lekin yaxshi ishlayotganingizni ko'rsatmaydi. Charchash ham yaxshi ishlashning isboti emas. O'sha ustozimiz «O'zim ham siqilyapman» degan edi. U siqilayotgani rost edi, lekin siqilish o'quvchini darsda ushlab qolmaydi.",
       "## «Bori» 20 bo'lgan xodimga: siz ham to'liq bermayapsiz",
