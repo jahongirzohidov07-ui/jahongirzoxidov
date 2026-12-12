@@ -261,7 +261,7 @@ module.exports = [
       "U shunday javob berdi: «Nima qilay axir? O'zim ham siqilyapman. Borimni berib dars o'tyapman-ku!»",
       "E'tibor bering, men unga «yaxshi ishlamayapsiz» demadim. Faqat o'quvchilar ketayotganini aytib, sababini so'radim. U esa o'zini himoya qila boshladi. Gapi rost edi: u haqiqatan ham borini berayotgan edi. Shunda men unga bitta savol berdim:",
       "> «Boringizning o'zi kam bo'lsa-chi?»",
-      "U jim qoldi. Keyin nima demoqchi ekanimni tushuntirib berdim va u tushundi. O'sha kundan boshlab u o'z borini oshirishga kirishdi. Bugun uning bori o'sha kundagidan ancha yuqori.",
+      "U o'ylanib qoldi. Keyin nima demoqchi ekanimni tushuntirib berdim va u tushundi. O'sha kundan boshlab u o'z «bori»ni oshirishga kirishdi. Bugun uning «bori» o'sha kundagidan ancha baland.",
       "Bu suhbatni keyin ham ko'p o'yladim. Chunki bunday tortishuv deyarli har bir ish joyida bo'ladi. Rahbar «Yaxshi ishlamayapsiz» deydi. Xodim «Yaxshi ishlayapman» deydi. Ikkalasi ham o'zini haq deb biladi va ikkalasi ham haq. Faqat ular bitta narsani ikki xil o'lchov bilan o'lchayapti.",
       "Shuning uchun bu inshoni ikki kishiga yozdim: xodimga va rahbarga. Qaysi biri bo'lsangiz ham, ikkala qismni o'qing. Boshqa tomonni tushunsangiz, tortishuvning yarmi o'z-o'zidan yo'qoladi.",
       "## «Yaxshi» kimning o'lchovida?",
