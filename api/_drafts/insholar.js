@@ -274,7 +274,7 @@ module.exports = [
       "Ish joyi foizni emas, natijani ko'radi. O'quvchi ustozning necha foiz kuch sarflaganini bilmaydi. U faqat darsdan nima olib chiqqanini biladi. O'sha ustozimiz ham «bori»ni berayotgan edi, lekin o'quvchilar uning sarflagan kuchiga emas, darsiga qarab guruhni tark etishayotgan edi.",
       "[«Ilm olinmaydi, yuqadi»](https://www.jahongirzoxidov.uz/insho/17) inshosida ustoz darsga bor kuchini, 100 foizini beradi degandim. Endi bunga bitta savol qo'shaman: o'sha 100 foiz qanchaga teng?",
       "## Xodimga: «boringiz»ni o'stiring",
-      "Agar siz «bori» 10 bo'lgan xodim bo'lsangiz, oldingizda ikki yo'l bor.",
+      "Agar «bori»ngiz 10 bo'lgan xodim bo'lsangiz, oldingizda ikki yo'l bor.",
       "Birinchisi: 10 ning 10 tasini berishga urinish. Ko'proq ishlash, ko'proq charchash. Bu yo'l ham yaxshi, lekin u 10 da tugaydi. Qancha urinsangiz ham, bor narsangizdan ortig'ini bera olmaysiz.",
       "Ikkinchisi: «bor»ni o'stirish. 10 ni 15 ga, keyin 20 ga yetkazish. Bu yo'lning oxiri yo'q.",
       "«Bor» qanday o'sadi? Ustoz bo'lsangiz, o'zingizdan kuchli hamkasbning darsiga kirib o'tiring. O'z darsingizni telefonga yozib olib, keyin tomosha qiling. Sohangiz bo'yicha kitob o'qing, kurslarga boring. O'quvchilar nega ketayotganini ulardan o'zingiz so'rang. Har bir yangi usul «boringiz»ga bittadan qo'shiladi.",
