@@ -47,6 +47,10 @@ function bloklar(body) {
       lines.forEach(l => out.push(['li', tozala(l.slice(2))]));
       return;
     }
+    if (lines.length > 0 && lines.every(l => /^\d+\.\s/.test(l))) {
+      lines.forEach(l => out.push(['li', tozala(l.replace(/^\d+\.\s+/, ''))]));
+      return;
+    }
     if (block.indexOf('## ') === 0) { out.push(['h', tozala(block.slice(3))]); return; }
     const rasm = block.match(/^!\[([^\]]*)\]\((\S+?)\)$/);
     if (rasm) { out.push(['img', tozala(rasm[1]) || 'Rasm']); return; }
