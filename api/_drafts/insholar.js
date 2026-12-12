@@ -251,52 +251,6 @@ module.exports = [
       "Ustoz qanday tushuntirishi kerakligi, ya'ni Payg'ambarimiz (s.a.v.) qo'llagan ta'lim usullari haqida alohida insho yozaman.",
       "Bu inshoni hamkasblaringizga ham yuboring. Shu 23 ta odobdan qaysi biri siz uchun eng qiyin? Izohlarda yozib qoldiring."
     ].join(PARA)
-  },
-  {
-    folio: "19",
-    title: "Boringiz qancha?",
-    date: "07.12.2026",
-    body: [
-      "Bir kuni ustozlarimizdan birining guruhlaridan o'quvchilar ko'p keta boshladi. Uni chaqirib, sababini so'radim.",
-      "U shunday javob berdi: «Nima qilay axir? O'zim ham siqilyapman. Borimni berib dars o'tyapman-ku!»",
-      "E'tibor bering, men unga «yaxshi ishlamayapsiz» demadim. Faqat o'quvchilar ketayotganini aytib, sababini so'radim. U esa o'zini himoya qila boshladi. Gapi rost edi: u haqiqatan ham «bori»ni berayotgan edi. Shunda men unga bitta savol berdim:",
-      "> «Boringizning o'zi kam bo'lsa-chi?»",
-      "U o'ylanib qoldi. Keyin nima demoqchi ekanimni tushuntirib berdim va u tushundi. O'sha kundan boshlab u o'z «bori»ni oshirishga kirishdi. Bugun uning «bori» o'sha kundagidan ancha baland.",
-      "Bu suhbatni keyin ham ko'p o'yladim. Chunki bunday tortishuv deyarli har bir ish joyida bo'ladi. Rahbar «Yaxshi ishlamayapsiz» deydi. Xodim «Yaxshi ishlayapman» deydi. Ikkalasi ham o'zini haq deb biladi va ikkalasi ham haq. Faqat ular bitta narsani ikki xil o'lchov bilan o'lchayapti.",
-      "Shuning uchun bu inshoni ikki kishiga yozdim: xodimga va rahbarga. Qaysi biri bo'lsangiz ham, ikkala qismni o'qing. Boshqa tomonni tushunsangiz, tortishuvning yarmi o'z-o'zidan yo'qoladi.",
-      "## «Yaxshi» kimning o'lchovida?",
-      "Xodim «yaxshi ishlayapman» deganda o'zini o'zi bilan solishtiradi: «Bilganimning hammasini qilyapman». Rahbar esa uni o'zi biladigan va o'zi ko'rgan eng yaxshi ish bilan solishtiradi.",
-      "Aytaylik, rahbar ishni yaxshi qilishning 10 ta yo'lini biladi. Xodim esa shulardan 5 tasini biladi va beshalasini ham qilyapti. Xodimning o'lchovida bu 100 foiz, chunki boshqasini u bilmaydi. Rahbarning o'lchovida esa 50 foiz. Biri «zo'r ishlayapman» deydi, ikkinchisi «yarim ishlayapsiz» deydi va ikkalasi ham rost gapiryapti.",
-      "Demak, «yaxshi» so'zining o'zi hech narsani anglatmaydi. U nisbiy so'z. Uni eshitganda doim ikki savol berish kerak: nimaga nisbatan yaxshi? Kimning o'lchovida yaxshi?",
-      "## «Boringiz» qancha?",
-      "Endi ikki xodimni tasavvur qiling. Birinchisining «bori» 10, u shundan 9 tasini beryapti. Ikkinchisining «bori» 20, u shundan 10 tasini beryapti. Qaysi biri yaxshi ishlayapti?",
-      "![Birinchi xodim «bori»ning 90 foizini, ikkinchisi 50 foizini beryapti](/assets/insho/19-boringiz.svg)",
-      "Ish joyi foizni emas, natijani ko'radi. O'quvchi ustozning necha foiz kuch sarflaganini bilmaydi. U faqat darsdan nima olib chiqqanini biladi. O'sha ustozimiz ham «bori»ni berayotgan edi, lekin o'quvchilar uning sarflagan kuchiga emas, darsiga qarab guruhni tark etishayotgan edi.",
-      "[«Ilm olinmaydi, yuqadi»](https://www.jahongirzoxidov.uz/insho/17) inshosida ustoz darsga bor kuchini, 100 foizini beradi degandim. Endi bunga bitta savol qo'shaman: o'sha 100 foiz qanchaga teng?",
-      "## Xodimga: «boringiz»ni o'stiring",
-      "Agar «bori»ngiz 10 bo'lgan xodim bo'lsangiz, oldingizda ikki yo'l bor.",
-      "Birinchisi: 10 ning 10 tasini berishga urinish. Ko'proq ishlash, ko'proq charchash. Bu yo'l ham yaxshi, lekin u 10 da tugaydi. Qancha urinsangiz ham, bor narsangizdan ortig'ini bera olmaysiz.",
-      "Ikkinchisi: «bori»ngizni o'stirish. 10 ni 15 ga, keyin 20 ga yetkazish. Bu yo'lning oxiri yo'q.",
-      "«Bori»ngizni qanday o'stirsa bo'ladi? Ustoz bo'lsangiz:",
-      "1. O'zingizdan kuchli hamkasbning darsiga kirib o'tiring.\n2. O'z darsingizni telefonga yozib olib, keyin tomosha qiling.\n3. Pedagogika bo'yicha kitob o'qing, kurslarga boring.\n4. O'quvchilar nega ketayotganini ulardan o'zingiz so'rang.",
-      "Har bir yangi usul «boringiz»ga bittadan qo'shiladi.",
-      "**«Borimni beryapman» degan gap sizning halolligingizni ko'rsatadi, lekin yaxshi ishlayotganingizni ko'rsatmaydi.** Charchash ham yaxshi ishlashning isboti emas. O'sha ustozimiz «O'zim ham siqilyapman» degan edi. U siqilayotgani rost edi, lekin siqilish o'quvchini darsda ushlab qolmaydi.",
-      "## «Bori» 20 bo'lgan xodimga: siz ham to'liq bermayapsiz",
-      "Endi ikkinchi xodimga qaytaylik. Uning natijasi ko'proq, rahbari undan mamnun. Lekin u 20 ning faqat 10 tasini beryapti.",
-      "Uning yaxshi ishlashi ham nisbiy: birinchi xodimga nisbatan u yaxshi ishlayapti, o'ziga nisbatan esa yomon. Bunday xodim ko'pincha buni o'zi ham sezmaydi. Atrofidagilardan oldinda ekan, demak, yetarli deb o'ylaydi.",
-      "Agar siz shunday xodim bo'lsangiz, o'zingizni atrofingizdagilar bilan emas, o'zingiz bera oladigan narsa bilan solishtiring. Chunki bir kun yoningizga «bori» 10 bo'lgan, lekin uni har kuni o'stirayotgan odam keladi. Bir-ikki yildan keyin uning «bori» 20 ga yetadi va u 18 tasini beradi. Siz esa hamon 10 tasini berib yurasiz.",
-      "## Rahbarga: «yaxshi»ni oldindan ayting",
-      "Endi rahbarlarga. Xodim bilan bo'ladigan tortishuvlarning ko'pi bitta sababdan chiqadi: siz «yaxshi ish» deganda boshingizda aniq bir narsani ko'rasiz, lekin uni xodimga aytmagansiz.",
-      "«Yaxshi ishlang» degan topshiriqni xodim o'zicha tushunadi va o'zining 10 tasi bilan o'lchaydi. Masalan, «Oy oxirigacha guruhdagi o'quvchilarning kamida 90 foizi qolsin» yoki «Har bir darsda har bir o'quvchi kamida bir marta gapirsin» degan topshiriqni esa noto'g'ri tushunib bo'lmaydi. Uni o'lchash mumkin. Keyin tortishuvga ham hojat qolmaydi, chunki raqam o'zi gapiradi.",
-      "O'sha ustozga ham men «yaxshi ishlamayapsiz» demaganman. Faqat raqamni aytdim: o'quvchilar ketyapti. «Yaxshi» haqida bahslashish mumkin, raqam bilan bahslashib bo'lmaydi.",
-      "## Rahbarga: xodimga uning «bori»ni ko'rsating",
-      "«Bori» 10 bo'lgan xodim 20 degan narsa borligini bilmaydi. U ko'rmagan narsasini qila olmaydi. Siz esa ko'rgansiz. Shuning uchun rahbarning ishi «kam» deyish bilan tugamaydi. U «ko'proq» qanday bo'lishini ko'rsatib berishi kerak.",
-      "Xodimni kuchli hamkasbining ishiga kiritib qo'ying. Unga kitob bering. Birga reja tuzing. Unga «yomon ishlayapsiz» deb emas, «sizda bundan ko'prog'iga kuch bor» deb gapiring. Birinchi gap odamni himoyaga o'tkazadi, ikkinchisi o'sishga undaydi.",
-      "«Boringizning o'zi kam bo'lsa-chi?» degan savolim ham haqoratdek eshitilishi mumkin edi. Lekin men uni tushuntirish bilan birga aytdim. Shuning uchun ustoz buni haqorat emas, yo'l deb qabul qildi.",
-      "Boshidagi savolga qaytaylik: «bori»ni berib dars o'tayotgan ustoz yaxshi ishlayaptimi? Bunga javob berish uchun boshqa savol berish kerak: uning «bori» qancha?",
-      "> **«Bori»ni bergan odam yaxshi. «Bori»ni ko'paytirgan odam undan ham yaxshi.**",
-      "Xodim bo'lsangiz, bugun o'zingizdan so'rang: mening «borim» o'tgan yilgidan ko'paydimi? Rahbar bo'lsangiz, o'zingizdan so'rang: xodimlarimga «yaxshi ish» nima ekanini aniq aytganmanmi?",
-      "Inshoni hamkasblaringizga ham yuboring. Siz qaysi biri bo'lgansiz: «bori»ning hammasini berayotgan 10 lik xodimmi yoki 20 ning 10 tasini berayotgan xodimmi? Izohlarda yozib qoldiring."
-    ].join(PARA)
   }
+
 ];
