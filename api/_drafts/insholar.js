@@ -293,7 +293,7 @@ module.exports = [
       "Shunday qilib, 100 yil ichida bobolarimiz bilmagan bayram bolalar intiqlik bilan kutadigan kunga aylandi.",
       "## Bu bayram kimga foyda?",
       "Endi bu bayram nega yildan yilga kattalashib borayotganiga raqamlar bilan qarang.",
-      "AQShda Rojdestvo va Yangi yil oldidan, noyabr va dekabr oylarida qilinadigan savdo 2025-yilda birinchi marta 1 trillion dollardan oshishi kutildi. Bu ular do'konlarining bir yillik savdosining deyarli beshdan biri (19 foiz).",
+      "AQShda Rojdestvo va Yangi yil oldidan, noyabr va dekabr oylarida qilinadigan savdo 2025-yilda tarixda birinchi marta 1 trillion dollardan oshdi. Bu ular do'konlarining bir yillik savdosining deyarli beshdan biri (19 foiz).",
       "Rossiyada odamlar 2026-yilni kutib olish uchun o'rtacha 60 ming rubl, ya'ni taxminan 750 dollar sarflashni rejalashtirgan. O'sha yilning dekabrida ularning xarajatlari 8,4 trillion rublga yetdi. Bu so'nggi 8 yildagi eng katta oylik xarajat bo'ldi.",
       "Dekabrda bozorlarimizga bir kirib ko'ring. Hamma joyda archalar, o'yinchoqlar-u sovg'alar sotilyapti, odamlar bayram dasturxoni uchun xarid qilyapti.",
       "Bir oyda shuncha pul aylanadigan bayramdan hech kim voz kechishni xohlamaydi. Do'kon ham, reklama ham, televizor ham uni har yili kattaroq qilib ko'rsatadi. Chunki bayram qancha katta bo'lsa, savdo ham shuncha katta bo'ladi.",
