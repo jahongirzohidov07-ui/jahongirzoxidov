@@ -266,7 +266,7 @@ module.exports = [
       "Qadimgi rimliklarning yili avval mart oyida boshlanardi. Shuning uchun sentyabr, oktyabr, noyabr va dekabr nomlari lotin tilida «yettinchi», «sakkizinchi», «to'qqizinchi» va «o'ninchi» degan ma'noni beradi. Dekabr bugun yilning 12-oyi bo'lsa ham, nomi hamon «o'ninchi».",
       "Miloddan avvalgi 153-yildan boshlab Rimda yangi saylangan konsullar ishini 1-yanvardan boshlaydigan bo'ldi. Miloddan avvalgi 46-yilda esa Rim imperatori Yuliy Sezar yangi taqvim kiritib, yil boshini 1-yanvar deb belgiladi.",
       "Nega aynan yanvardan?",
-      "Bu oy rimliklarning ikki yuzli buti Yanus nomi bilan atalgan. Rimliklar Yanusni eshiklar va boshlanishlar xudosi deb bilishardi. Ularning ishonchicha, uning bir yuzi o'tgan yilga, ikkinchisi kelayotgan yilga qarab turadi. Yil boshida unga qurbonlik qilishar, bir-biriga sovg'a berishar, ziyofat qilib «yangi yil omadli kelsin» deb tilashardi.",
+      "Bu oy rimliklarning ikkita yuzi bor Yanus, sig'inadigan butining nomi bilan atalgan. Rimliklar Yanusni eshiklar va boshlanishlar xudosi deb bilishardi. Ularning ishonchicha, uning bir yuzi o'tgan yilga, ikkinchisi kelayotgan yilga qarab turadi. Yil boshida unga qurbonlik qilishar, bir-biriga sovg'a berishar, ziyofat qilib «yangi yil omadli kelsin» deb tilashardi.",
       "Tanish tuyuldimi? Oradan 2000 yil o'tdi, nomlar o'zgardi. Lekin odatlar o'sha-o'sha qoldi.",
       "## Cherkov, archa va qorbobo",
       "Keyin Rimga nasroniylik keldi. Cherkov bu kunni o'ziga moslab oldi. 25-dekabrni Isoning tug'ilgan kuni, ya'ni Rojdestvo deb e'lon qildi. Undan 8 kun keyin keladigan 1-yanvarni esa Isoning xatna bayrami qildi.",
