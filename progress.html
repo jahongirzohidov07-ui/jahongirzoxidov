@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Progress · Jahongir Zoxidov</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%233B4A6B'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' font-weight='bold' fill='%23EDE7D9' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  O'quvchining shaxsiy progress sahifasi.
+  /progress/<kod>  -> o'quvchi ko'radigan sahifa (ma'lumot /api/progress?k=<kod> dan)
+  /progress        -> boshqaruv (PIN bilan): ro'yxat, yangi o'quvchi, ma'lumotni yangilash
+
+  Ma'lumot tuzilishi (d), hamma maydon ixtiyoriy, faqat ism shart:
+  { ism, maqsad, boshlangan, yangilangan,
+    xulosa:   [{ k, v, d }],
+    yol:      [{ t, s, holat: "done"|"now"|"next" }], yolIzoh,
+    konikma:  [{ nom, band: 5.0|null, izoh }], maqsadBand: 7.0, konikmaIzoh,
+    kunlar:   [{ n, h: "ok"|"late"|"today"|"wait" }], kunlarSarlavha,
+    grafik:   [{ sarlavha, qiymat:[..], belgi:[..], vaqt:true|false, maqsad, maqsadYozuv, izoh }],
+    hafta:    { sana, yopilgan, nishon, karta:[{ k, oldin, keyin }] },
+    xatolar:  [{ nom, misol, holat: "ochiq"|"yopildi" }],
+    feedback: [{ sana, sarlavha, matn }],
+    mock:     [{ sana, nom, natija, izoh }],
+    belgilar: [{ nom, izoh, olingan: true|false }] }
+-->
+<style>
+  :root { --bg:#EDE7D9; --card:#F8F4EA; --ink:#262019; --soft:#55503F; --mut:#857D69; --indigo:#3B4A6B; --rule:#D6CCB5; --ok:#4E7A4A; --err:#A8442A; --gold:#B7791F; --tint:#E4DCC9; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 22px 16px 60px; display: flex; flex-direction: column; gap: 18px; }
+  h1 { font-family: Literata, Georgia, serif; font-weight: 700; font-size: 38px; line-height: 1.1; margin: 0; }
+  h2 { font-family: Literata, Georgia, serif; font-weight: 600; font-size: 20px; margin: 0; }
+  .k { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+  .note { font-size: 14px; color: var(--soft); margin: 0; }
+  section { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: var(--tint); }
+  .pill.on { background: var(--indigo); color: var(--bg); }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .tile { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .tile .v { font-family: Literata, Georgia, serif; font-weight: 700; font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .tile .d { font-size: 13px; font-weight: 600; color: var(--ok); }
+  .road { list-style: none; margin: 0; padding: 0; }
+  .road li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; position: relative; padding-bottom: 16px; }
+  .road li:last-child { padding-bottom: 0; }
+  .road li::before { content: ""; position: absolute; left: 16px; top: 30px; bottom: -2px; width: 2px; background: var(--rule); }
+  .road li:last-child::before { display: none; }
+  .road li.done::before { background: var(--indigo); }
+  .dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--rule); background: var(--card); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: var(--mut); z-index: 1; }
+  .done .dot { background: var(--indigo); border-color: var(--indigo); color: var(--bg); }
+  .now .dot { border-color: var(--gold); color: var(--ink); box-shadow: 0 0 0 5px rgba(183, 121, 31, .22); }
+  .road .t { font-weight: 600; }
+  .road .s { font-size: 14px; color: var(--soft); }
+  .tag { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--gold); color: #fff; }
+  .sk { display: grid; grid-template-columns: 84px minmax(0, 1fr) 100px; gap: 10px; align-items: center; }
+  .sk .nom { font-weight: 600; }
+  .bar { position: relative; height: 14px; border-radius: 999px; background: var(--tint); }
+  .bar.none { background: repeating-linear-gradient(90deg, var(--tint) 0 8px, transparent 8px 14px); }
+  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--indigo); }
+  .bar .target { position: absolute; top: -5px; bottom: -5px; width: 3px; border-radius: 2px; background: var(--gold); }
+  .sk .val { font-family: Literata, Georgia, serif; font-weight: 700; text-align: right; }
+  .sk .val.na { font-family: inherit; font-weight: 500; font-size: 13px; color: var(--mut); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--soft); }
+  .legend i { display: inline-block; width: 14px; height: 8px; border-radius: 4px; margin-right: 6px; vertical-align: middle; }
+  .days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .day { border-radius: 12px; border: 1px solid var(--rule); padding: 8px 4px; text-align: center; }
+  .day .n { font-family: Literata, Georgia, serif; font-weight: 700; font-size: 18px; }
+  .day .l { font-size: 12px; color: var(--mut); }
+  .day.ok { background: var(--indigo); border-color: var(--indigo); color: var(--bg); }
+  .day.ok .l { color: var(--bg); }
+  .day.late { background: var(--tint); border-color: var(--indigo); }
+  .day.today { border: 2px solid var(--gold); }
+  .chart { width: 100%; height: auto; display: block; }
+  .chart text { font: 12.5px Inter, system-ui, sans-serif; fill: var(--mut); }
+  .chart .cv { fill: var(--ink); font-weight: 700; }
+  .chart .grid { stroke: var(--rule); stroke-width: 1; }
+  .chart .tgt { stroke: var(--gold); stroke-width: 2; stroke-dasharray: 6 5; }
+  .chart .ln { fill: none; stroke: var(--indigo); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .ar { fill: var(--indigo); opacity: .1; }
+  .chart .pt { fill: var(--card); stroke: var(--indigo); stroke-width: 3; }
+  .chart .end { fill: var(--indigo); }
+  .chart .tl { fill: var(--gold); font-weight: 700; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .box { border-radius: 12px; background: var(--tint); padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .box .v { font-weight: 600; }
+  .rows { display: flex; flex-direction: column; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+  .row:first-child { border-top: 0; padding-top: 0; }
+  .row .a { min-width: 0; }
+  .row .a b { font-weight: 600; }
+  .row .a div { font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
+  .st { flex: none; align-self: flex-start; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+  .st.ochiq { background: #F1DDD5; color: var(--err); }
+  .st.yopildi { background: #DCE8D9; color: var(--ok); }
+  .res { flex: none; font-family: Literata, Georgia, serif; font-weight: 700; font-size: 18px; white-space: nowrap; }
+  .badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .badge { border: 1px solid var(--rule); border-radius: 12px; padding: 12px; display: flex; gap: 10px; align-items: flex-start; }
+  .badge svg { flex: none; width: 28px; height: 28px; }
+  .badge.off { opacity: .55; }
+  .badge b { display: block; font-weight: 600; }
+  .badge span { font-size: 13px; color: var(--soft); }
+  details { border-top: 1px solid var(--rule); padding: 10px 0; }
+  details:first-of-type { border-top: 0; padding-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  summary span { font-weight: 400; color: var(--mut); font-size: 14px; margin-left: 8px; }
+  .fb { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; color: var(--soft); margin: 8px 0 0; }
+  canvas.card { width: 100%; max-width: 360px; height: auto; border-radius: 12px; border: 1px solid var(--rule); align-self: center; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  button, .btn { font: 600 15px Inter, system-ui, sans-serif; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--indigo); background: var(--indigo); color: var(--bg); cursor: pointer; text-decoration: none; }
+  button.ghost { background: transparent; color: var(--indigo); }
+  button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  input, textarea { font: 15px Inter, system-ui, sans-serif; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--rule); background: #fff; color: var(--ink); }
+  textarea { min-height: 220px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+  label { font-size: 14px; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+  .msg { font-size: 14px; font-weight: 600; min-height: 20px; }
+  .msg.err { color: var(--err); } .msg.ok { color: var(--ok); }
+  footer { text-align: center; font-size: 13px; color: var(--mut); }
+  footer a { color: var(--indigo); font-weight: 600; }
+  @media (max-width: 460px) { .tiles, .two, .badges { grid-template-columns: 1fr; } h1 { font-size: 32px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="app"><p class="note">Yuklanmoqda…</p></main>
+<script>
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var qism = location.pathname.replace(/\/+$/, '').split('/').slice(2); /* /progress/<kod> */
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
+  function sec(title, note) { var s = el('section'); add(s, el('h2', '', title)); if (note) s._note = note; return s; }
+  function fin(s) { if (s._note) add(s, el('p', 'note', s._note)); return s; }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  function str(v) { return v == null ? '' : String(v); }
+  function vaqt(s) { s = Math.round(Number(s) || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function pin() { try { return localStorage.getItem('jz_pin') || ''; } catch (e) { return ''; } }
+  function setPin(v) { try { if (v) localStorage.setItem('jz_pin', v); else localStorage.removeItem('jz_pin'); } catch (e) {} }
+
+  /* ---------- o'quvchi sahifasi ---------- */
+  function chiz(d) {
+    app.textContent = '';
+    document.title = str(d.ism) + ' · Progress';
+
+    var top = el('header');
+    top.style.cssText = 'display:flex;flex-direction:column;gap:8px;padding:6px 2px 0';
+    add(top, el('div', 'k', 'Customized teaching · shaxsiy progress'), el('h1', '', str(d.ism)));
+    var pills = el('div', 'pills');
+    if (d.maqsad) add(pills, el('span', 'pill on', 'Maqsad: ' + d.maqsad));
+    if (d.boshlangan) add(pills, el('span', 'pill', 'Boshlangan: ' + d.boshlangan));
+    if (d.yangilangan) add(pills, el('span', 'pill', 'Yangilangan: ' + d.yangilangan));
+    add(app, add(top, pills));
+
+    if (arr(d.xulosa).length) {
+      var tiles = el('div', 'tiles');
+      arr(d.xulosa).slice(0, 6).forEach(function (x) {
+        add(tiles, add(el('div', 'tile'), el('div', 'k', str(x.k)), el('div', 'v', str(x.v)), x.d ? el('div', 'd', str(x.d)) : null));
+      });
+      add(app, tiles);
+    }
+
+    if (arr(d.yol).length) {
+      var s1 = sec("Yo'l xaritasi", d.yolIzoh), ol = el('ol', 'road');
+      arr(d.yol).forEach(function (y, i) {
+        var li = el('li', y.holat === 'done' ? 'done' : y.holat === 'now' ? 'now' : '');
+        var t = el('div', 't', str(y.t));
+        if (y.holat === 'now') add(t, el('span', 'tag', 'hozir shu yerda'));
+        add(ol, add(li, el('div', 'dot', String(i + 1)), add(el('div'), t, y.s ? el('div', 's', str(y.s)) : null)));
+      });
+      add(app, fin(add(s1, ol)));
+    }
+
+    if (arr(d.konikma).length) {
+      var s2 = sec("Ko'nikmalar profili", d.konikmaIzoh), mb = Number(d.maqsadBand) || 0;
+      arr(d.konikma).forEach(function (k) {
+        var bor = k.band != null && k.band !== '';
+        var bar = el('div', 'bar' + (bor ? '' : ' none'));
+        if (bor) { var f = el('div', 'fill'); f.style.width = Math.max(0, Math.min(100, Number(k.band) / 9 * 100)) + '%'; add(bar, f); }
+        if (mb) { var tg = el('div', 'target'); tg.style.left = (mb / 9 * 100) + '%'; add(bar, tg); }
+        add(s2, add(el('div', 'sk'), el('div', 'nom', str(k.nom)), bar, el('div', 'val' + (bor ? '' : ' na'), bor ? Number(k.band).toFixed(1) : "o'lchanmagan")));
+      });
+      var lg = el('div', 'legend'), a = el('span'), b = el('span'), i1 = el('i'), i2 = el('i');
+      i1.style.background = 'var(--indigo)'; i2.style.background = 'var(--gold)';
+      add(a, i1, document.createTextNode('hozirgi band')); add(b, i2, document.createTextNode('maqsad' + (mb ? ' ' + mb.toFixed(1) : '')));
+      add(app, fin(add(s2, add(lg, a, b))));
+    }
+
+    if (arr(d.kunlar).length) {
+      var s3 = sec(d.kunlarSarlavha || 'Kunlik treker', '✓ muddatida · kech: kechikib topshirilgan · – hali kelmagan kun'), days = el('div', 'days');
+      var yoz = { ok: '✓', late: 'kech', today: 'bugun', wait: '–' };
+      arr(d.kunlar).forEach(function (k) { add(days, add(el('div', 'day ' + (yoz[k.h] ? k.h : 'wait')), el('div', 'n', str(k.n)), el('div', 'l', yoz[k.h] || '–'))); });
+      add(app, fin(add(s3, days)));
+    }
+
+    arr(d.grafik).forEach(function (g) {
+      var vals = arr(g.qiymat).map(Number).filter(function (v) { return isFinite(v); });
+      if (vals.length < 2) return;
+      var s = sec(str(g.sarlavha), g.izoh), svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'chart'); svg.setAttribute('viewBox', '0 0 400 240'); svg.setAttribute('role', 'img');
+      var fmt = g.vaqt ? vaqt : function (v) { return String(v); };
+      svg.setAttribute('aria-label', str(g.sarlavha) + ': ' + fmt(vals[0]) + ' dan ' + fmt(vals[vals.length - 1]) + ' gacha');
+      var all = vals.concat(g.maqsad != null ? [Number(g.maqsad)] : []), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo || 1) * .18;
+      lo -= pad; hi += pad;
+      var W = 400, H = 240, L = 6, R = 6, T = 34, B = 34, n = vals.length;
+      function X(i) { return L + 22 + (W - L - R - 44) * i / (n - 1); }
+      function Y(v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); }
+      function sv(tag, at, text) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (text != null) e.textContent = text; svg.appendChild(e); }
+      for (var i = 0; i <= 3; i++) { var gy = T + (H - T - B) * i / 3; sv('line', { 'class': 'grid', x1: L, x2: W - R, y1: gy, y2: gy }); }
+      if (g.maqsad != null) { sv('line', { 'class': 'tgt', x1: L, x2: W - R, y1: Y(g.maqsad), y2: Y(g.maqsad) }); sv('text', { 'class': 'tl', x: L + 4, y: Y(g.maqsad) + 16 }, str(g.maqsadYozuv || 'maqsad')); }
+      var pts = vals.map(function (v, i) { return [X(i), Y(v)]; });
+      sv('path', { 'class': 'ar', d: 'M' + pts[0][0] + ',' + (H - B) + ' ' + pts.map(function (p) { return 'L' + p[0] + ',' + p[1]; }).join(' ') + ' L' + pts[n - 1][0] + ',' + (H - B) + ' Z' });
+      sv('path', { 'class': 'ln', d: 'M' + pts.map(function (p) { return p[0] + ',' + p[1]; }).join(' L') });
+      pts.forEach(function (p, i) {
+        var last = i === n - 1, up = p[1] - 12 < T + 4;
+        sv('circle', { 'class': last ? 'end' : 'pt', cx: p[0], cy: p[1], r: last ? 7 : 4.5 });
+        sv('text', { 'class': 'cv', 'text-anchor': 'middle', x: p[0], y: up ? p[1] + 24 : p[1] - 12 }, fmt(vals[i]));
+        sv('text', { 'text-anchor': 'middle', x: p[0], y: H - 12 }, str(arr(g.belgi)[i] != null ? arr(g.belgi)[i] : i + 1));
+      });
+      add(app, fin(add(s, svg)));
+    });
+
+    var h = d.hafta || {};
+    if (h.yopilgan || h.nishon || arr(h.karta).length) {
+      var s5 = sec('Shu hafta' + (h.sana ? ' · ' + h.sana : '')), two = el('div', 'two');
+      if (h.yopilgan) add(two, add(el('div', 'box'), el('div', 'k', 'Yopilgan xato'), el('div', 'v', str(h.yopilgan))));
+      if (h.nishon) add(two, add(el('div', 'box'), el('div', 'k', 'Keyingi nishon'), el('div', 'v', str(h.nishon))));
+      add(s5, two);
+      if (arr(h.karta).length) {
+        var cv = el('canvas', 'card'); cv.width = 1080; cv.height = 1350;
+        cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Haftalik natija kartasi');
+        var btns = el('div', 'btns'), b1 = el('button', '', 'Rasmni saqlash'), b2 = el('button', 'ghost', 'Ulashish'), msg = el('div', 'msg');
+        b1.type = b2.type = 'button';
+        b1.onclick = function () { cv.toBlob(function (bl) { var u = URL.createObjectURL(bl), a = el('a'); a.href = u; a.download = 'progress-' + str(d.ism).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 2000); }, 'image/png'); };
+        b2.onclick = function () {
+          cv.toBlob(function (bl) {
+            var f = new File([bl], 'progress.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: str(d.ism) + ' · haftalik natija' }).catch(function () {});
+            else { msg.className = 'msg'; msg.textContent = "Bu brauzer ulashishni qo'llamaydi. Rasmni saqlab, o'zingiz yuboring."; }
+          }, 'image/png');
+        };
+        add(s5, el('div', 'k', 'Ulashiladigan haftalik karta'), cv, add(btns, b1, b2), msg);
+        (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { karta(cv, d); });
+      }
+      add(app, s5);
+    }
+
+    if (arr(d.xatolar).length) {
+      var s6 = sec('Mening xatolarim'), rows = el('div', 'rows');
+      arr(d.xatolar).forEach(function (x) {
+        var yop = x.holat === 'yopildi';
+        add(rows, add(el('div', 'row'), add(el('div', 'a'), el('b', '', str(x.nom)), x.misol ? el('div', '', str(x.misol)) : null), el('span', 'st ' + (yop ? 'yopildi' : 'ochiq'), yop ? 'yopildi' : 'ochiq')));
+      });
+      add(app, add(s6, rows));
+    }
+
+    if (arr(d.mock).length) {
+      var s7 = sec('Nazorat testlari'), r2 = el('div', 'rows');
+      arr(d.mock).forEach(function (m) {
+        add(r2, add(el('div', 'row'), add(el('div', 'a'), el('b', '', str(m.nom)), el('div', '', str(m.sana) + (m.izoh ? ' · ' + m.izoh : ''))), el('span', 'res', str(m.natija))));
+      });
+      add(app, add(s7, r2));
+    }
+
+    if (arr(d.belgilar).length) {
+      var s8 = sec('Yutuq belgilari'), bg = el('div', 'badges');
+      arr(d.belgilar).forEach(function (b) {
+        var w = el('div', 'badge' + (b.olingan ? '' : ' off')), ic = document.createElementNS(NS, 'svg'), c = document.createElementNS(NS, 'circle'), p = document.createElementNS(NS, 'path');
+        ic.setAttribute('viewBox', '0 0 28 28'); ic.setAttribute('aria-hidden', 'true');
+        c.setAttribute('cx', 14); c.setAttribute('cy', 14); c.setAttribute('r', 12); c.setAttribute('fill', b.olingan ? '#B7791F' : 'none'); c.setAttribute('stroke', b.olingan ? '#B7791F' : '#857D69'); c.setAttribute('stroke-width', 2);
+        p.setAttribute('d', b.olingan ? 'M8 14.5l4 4 8-9' : 'M14 9v6M14 19h.01'); p.setAttribute('fill', 'none'); p.setAttribute('stroke', b.olingan ? '#fff' : '#857D69'); p.setAttribute('stroke-width', 2.4); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+        add(ic, c, p);
+        add(bg, add(w, ic, add(el('div'), el('b', '', str(b.nom)), el('span', '', str(b.izoh) + (b.olingan ? '' : ' (hali olinmagan)')))));
+      });
+      add(app, add(s8, bg));
+    }
+
+    if (arr(d.feedback).length) {
+      var s9 = sec('Feedback arxivi');
+      arr(d.feedback).forEach(function (f, i) {
+        var dt = el('details'), sm = el('summary', '', str(f.sarlavha));
+        if (i === 0) dt.open = true;
+        add(sm, el('span', '', str(f.sana)));
+        add(s9, add(dt, sm, el('p', 'fb', str(f.matn))));
+      });
+      add(app, s9);
+    }
+
+    var ft = el('footer'), lk = el('a', '', 't.me/JahongirZokhidov'); lk.href = 'https://t.me/JahongirZokhidov';
+    add(app, add(ft, el('div', '', 'Customized teaching · Jahongir Zoxidov'), add(el('div'), lk), el('div', '', 'Raqamlar ustoz o\'lchovi. Band taxminiy, rasmiy natija emas.')));
+  }
+
+  /* ---------- haftalik karta (1080x1350) ---------- */
+  function karta(cv, d) {
+    var c = cv.getContext('2d'), h = d.hafta || {}, P = 84, W = 1080, y;
+    function fit(text, font, size, maxW) { do { c.font = font.replace('#', size); if (c.measureText(text).width <= maxW) break; size -= 2; } while (size > 18); return size; }
+    function wrap(text, x, y0, maxW, lh, maxLines) {
+      var words = str(text).split(/\s+/), line = '', n = 0;
+      for (var i = 0; i < words.length; i++) {
+        var t = line ? line + ' ' + words[i] : words[i];
+        if (c.measureText(t).width > maxW && line) { c.fillText(line, x, y0 + n * lh); n++; line = words[i]; if (n >= maxLines - 1) { line = words.slice(i).join(' '); break; } }
+        else line = t;
+      }
+      while (c.measureText(line).width > maxW && line.length > 4) line = line.slice(0, -2);
+      c.fillText(line, x, y0 + n * lh); return y0 + (n + 1) * lh;
+    }
+    c.fillStyle = '#3B4A6B'; c.fillRect(0, 0, W, 1350);
+    c.textBaseline = 'alphabetic'; c.fillStyle = '#C9D0DF'; c.font = '600 28px Inter, sans-serif';
+    c.fillText('HAFTALIK NATIJA', P, 128);
+    if (h.sana) { c.textAlign = 'right'; c.fillText(str(h.sana).toUpperCase(), W - P, 128); c.textAlign = 'left'; }
+    c.fillStyle = '#EDE7D9'; fit(str(d.ism), '700 #px Literata, Georgia, serif', 104, W - 2 * P); c.fillText(str(d.ism), P, 252);
+    var rows = arr(h.karta).slice(0, 4), top = 330, rh = Math.min(250, (1040 - top) / Math.max(rows.length, 1)), big = rows.length <= 3 ? 112 : 84;
+    rows.forEach(function (r, i) {
+      y = top + i * rh;
+      c.strokeStyle = 'rgba(237,231,217,.28)'; c.lineWidth = 2; c.beginPath(); c.moveTo(P, y); c.lineTo(W - P, y); c.stroke();
+      c.fillStyle = '#C9D0DF'; c.font = '500 34px Inter, sans-serif'; c.fillText(str(r.k), P, y + 62);
+      var a = str(r.oldin), b = str(r.keyin), sz = fit(a + '  →  ' + b, '700 #px Literata, Georgia, serif', big, W - 2 * P);
+      c.font = '700 ' + sz + 'px Literata, Georgia, serif';
+      c.fillStyle = '#9FAAC2'; c.fillText(a, P, y + 62 + sz + 10);
+      var wa = c.measureText(a + '  ').width;
+      c.fillStyle = '#EDE7D9'; c.fillText('→', P + wa, y + 62 + sz + 10);
+      var wb = c.measureText('→  ').width;
+      c.fillStyle = '#F0C36A'; c.fillText(b, P + wa + wb, y + 62 + sz + 10);
+    });
+    y = top + rows.length * rh;
+    c.strokeStyle = 'rgba(237,231,217,.28)'; c.beginPath(); c.moveTo(P, y); c.lineTo(W - P, y); c.stroke();
+    if (h.nishon) {
+      c.fillStyle = '#F0C36A'; c.font = '700 30px Inter, sans-serif'; c.fillText('KEYINGI NISHON', P, y + 64);
+      c.fillStyle = '#EDE7D9'; c.font = '500 36px Inter, sans-serif'; wrap(h.nishon, P, y + 116, W - 2 * P, 48, 2);
+    }
+    c.fillStyle = '#C9D0DF'; c.font = '500 28px Inter, sans-serif'; c.fillText('Customized teaching · Jahongir Zoxidov', P, 1270);
+    c.textAlign = 'right'; c.fillText('jahongirzoxidov.uz', W - P, 1270); c.textAlign = 'left';
+  }
+
+  /* ---------- boshqaruv (PIN) ---------- */
+  function boshqaruv() {
+    app.textContent = '';
+    document.title = 'Progress boshqaruvi · Jahongir Zoxidov';
+    add(app, add(el('header'), el('div', 'k', 'Customized teaching'), el('h1', '', 'Progress boshqaruvi')));
+    var s = sec('Kirish'), lp = el('label', '', 'PIN'), ip = el('input'), bk = el('button', '', 'Kirish'), m0 = el('div', 'msg');
+    ip.type = 'password'; ip.id = 'pin'; ip.autocomplete = 'current-password'; ip.value = pin(); bk.type = 'button';
+    add(app, add(s, add(lp, ip), add(el('div', 'btns'), bk), m0));
+    var list = sec("O'quvchilar"), box = el('div', 'rows'); add(app, add(list, box)); list.hidden = true;
+    var ed = sec('Yangi yoki yangilash', "Kod bo'sh bo'lsa yangi sahifa ochiladi. Mavjud kod yozilsa, o'sha sahifa yangilanadi.");
+    var lk = el('label', '', "Kod (yangilash uchun)"), ik = el('input'), lj = el('label', '', "Ma'lumot (JSON)"), tj = el('textarea'), bs = el('button', '', 'Saqlash'), m1 = el('div', 'msg');
+    ik.id = 'kod'; ik.autocomplete = 'off'; tj.id = 'json'; tj.spellcheck = false; bs.type = 'button';
+    add(app, fin(add(ed, add(lk, ik), add(lj, tj), add(el('div', 'btns'), bs), m1))); ed.hidden = true;
+
+    function xato(m, r) { return r.json().catch(function () { return {}; }).then(function (o) { m.className = 'msg err'; m.textContent = o.error || ('Xato: ' + r.status); if (r.status === 401) setPin(''); }); }
+    function yukla() {
+      m0.className = 'msg'; m0.textContent = 'Yuklanmoqda…';
+      fetch('/api/progress?royxat=1', { headers: { 'x-admin-pin': pin() } }).then(function (r) {
+        if (!r.ok) return xato(m0, r);
+        return r.json().then(function (o) {
+          m0.textContent = ''; list.hidden = ed.hidden = false; box.textContent = '';
+          if (!arr(o.items).length) add(box, el('p', 'note', "Hali o'quvchi yo'q."));
+          arr(o.items).forEach(function (it) {
+            var url = location.origin + '/progress/' + it.kod, a = el('a', '', url); a.href = url;
+            var bc = el('button', 'ghost', 'Nusxa'), bo = el('button', 'ghost', 'Ochish'); bc.type = bo.type = 'button';
+            bc.onclick = function () { navigator.clipboard.writeText(url).then(function () { bc.textContent = 'Olindi'; }, function () {}); };
+            bo.onclick = function () { ik.value = it.kod; fetch('/api/progress?k=' + it.kod).then(function (r) { return r.json(); }).then(function (x) { tj.value = JSON.stringify(x.d, null, 1); tj.focus(); }); };
+            add(box, add(el('div', 'row'), add(el('div', 'a'), el('b', '', it.ism), add(el('div'), a), el('div', '', 'Yangilangan: ' + it.yangilangan)), add(el('div', 'btns'), bc, bo)));
+          });
+        });
+      }).catch(function () { m0.className = 'msg err'; m0.textContent = "Ulanib bo'lmadi."; });
+    }
+    bk.onclick = function () { setPin(ip.value.trim()); yukla(); };
+    bs.onclick = function () {
+      var d; try { d = JSON.parse(tj.value); } catch (e) { m1.className = 'msg err'; m1.textContent = "JSON noto'g'ri: " + e.message; return; }
+      m1.className = 'msg'; m1.textContent = 'Saqlanmoqda…';
+      fetch('/api/progress', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-pin': pin() }, body: JSON.stringify({ kod: ik.value.trim() || undefined, d: d }) }).then(function (r) {
+        if (!r.ok) return xato(m1, r);
+        return r.json().then(function (o) { m1.className = 'msg ok'; m1.textContent = 'Saqlandi: ' + location.origin + '/progress/' + o.kod; ik.value = o.kod; yukla(); });
+      }).catch(function () { m1.className = 'msg err'; m1.textContent = "Ulanib bo'lmadi."; });
+    };
+    if (pin()) yukla();
+  }
+
+  if (!qism[0]) return boshqaruv();
+  fetch('/api/progress?k=' + encodeURIComponent(qism[0])).then(function (r) {
+    if (!r.ok) throw new Error(r.status === 404 ? 'Sahifa topilmadi. Havolani tekshiring.' : 'Sahifani ochib bo\'lmadi. Birozdan keyin urinib ko\'ring.');
+    return r.json();
+  }).then(function (o) { chiz(o.d || {}); }).catch(function (e) { app.textContent = ''; add(app, el('h1', '', 'Progress'), el('p', 'note', e.message)); });
+})();
+</script>
+</body>
+</html>

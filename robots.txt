@@ -3,6 +3,7 @@ Disallow: /admin
 Disallow: /slayd
 Disallow: /skript
 Disallow: /shogirdlar
+Disallow: /progress
 Disallow: /api/
 
 Sitemap: https://www.jahongirzoxidov.uz/sitemap.xml
