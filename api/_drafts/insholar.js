@@ -289,7 +289,7 @@ module.exports = [
       "[Tadqiqotlarga ko'ra](https://pmc.ncbi.nlm.nih.gov/articles/PMC8710095), emizishni erta to'xtatgan onalarning qariyb yarmi buning sababini «sutim kam edi» deb tushuntiradi. Lekin [mutaxassislarning aytishicha](https://www.dal.ca/faculty/health/news-events/news/2017/06/15/health_mythbusters_kathryn_hayward.html), ularning ko'pchiligida sut aslida yetarli bo'lgan. Tibbiy sabab bilan suti haqiqatan yetmaydigan ayollar esa ozchilikni tashkil qiladi.",
       "Nega shunday bo'ladi?",
       "Birinchi kunlari sut oz keladi va bu normal holat, chunki yangi tug'ilgan chaqaloqning oshqozoni ham gilos donasidek kichkina bo'ladi. Ona suti esa talabga qarab ko'payadi: bola qancha ko'p emsa, sut shuncha ko'p keladi. «Sutim yetmayapti» deb shishadan kasha berilsa, bola kamroq emadi va sut haqiqatan ham kamayib ketadi. Nestle sotuvchilari aynan shu tuzoqdan foydalangan.",
-      "Bola yetarli sut olayotganini qanday bilish mumkin? Birinchi haftadan keyin uning tagligi kuniga kamida 6 marta ho'l bo'lsa va vazni ortib borsa, demak, sut yetarli. Shubha bo'lsa, «kasha bering» deydigan sotuvchiga emas, shifokorga va emizish bo'yicha mutaxassisga murojaat qiling.",
+      "Shubha bo'lsa, «kasha bering» deydigan sotuvchiga emas, shifokorga va emizish bo'yicha mutaxassisga murojaat qiling.",
       "Gap bolasini aralashma bilan boqishga majbur bo'lgan onalarda emas. Muammo oq xalatda edi: uni kiygan odam shifokor emas, sotuvchi edi.",
       "> **Bugun sizga «shifokorlar tavsiya qiladi» deb reklama qilinayotgan mahsulotlarni aslida kim tavsiya qilyapti?**",
       "Bu inshoni oilangizdagi onalarga va bo'lajak onalarga ham yuboring."
