@@ -251,6 +251,38 @@ module.exports = [
       "Ustoz qanday tushuntirishi kerakligi, ya'ni Payg'ambarimiz (s.a.v.) qo'llagan ta'lim usullari haqida alohida insho yozaman.",
       "Bu inshoni hamkasblaringizga ham yuboring. Shu 23 ta odobdan qaysi biri siz uchun eng qiyin? Izohlarda yozib qoldiring."
     ].join(PARA)
+  },
+  {
+    folio: "21",
+    title: "Oq xalatli sotuvchilar",
+    date: "16.12.2026",
+    body: [
+      "Oq xalat kiygan har bir odam shifokormi? Bugun meni eng xafa qiladigan mavzu haqida yozaman.",
+      "1970-yillarda Afrika va Osiyoning kambag'al davlatlaridagi tug'ruqxonalarda yangi ona bo'lgan ayollarning oldiga oq xalatli ayollar kelardi. Onalar ularni hamshira deb o'ylashardi.",
+      "Aslida ular kim edi?",
+      "Ular [«Nestle» kompaniyasining sotuvchilari](https://en.wikipedia.org/wiki/1977_Nestl%C3%A9_boycott) edi. Ular onalarga bepul quruq sut aralashmasi (kasha) berib, «shishadagi sut ko'krak sutidan yaxshiroq» degan fikrni singdirishardi.",
+      "Bepul bo'lsa, nima zarari bor?",
+      "Bepul namuna tez tugadi. Bu orada bolasini emizmay qo'ygan onaning suti qochib ketgan edi. Endi u aralashmani sotib olishga majbur edi. Aralashma esa qimmat edi.",
+      "1981-yilda Jahon sog'liqni saqlash tashkiloti [ona sutining o'rnini bosuvchi mahsulotlar reklamasini cheklovchi qoidalar](https://www.who.int/publications-detail-redirect/9241541601) qabul qildi. 118 davlat «ha» deb ovoz berdi, faqat bitta davlat «yo'q» dedi: AQSh.",
+      "## 50 yildan keyin",
+      "Hikoya shu bilan tugadimi?",
+      "2024-yilda [yangi tekshiruv](https://www.publiceye.ch/en/media-corner/press-releases/detail/sugar-for-nestle-not-all-babies-are-equal) o'tkazildi. Ma'lum bo'lishicha, Nestlening bolalar bo'tqasi va sutiga Shveytsariyada shakar qo'shilmas ekan, kambag'alroq davlatlarda sotiladiganlariga esa qo'shilar ekan.",
+      "Bu nega muhim?",
+      "Jahon sog'liqni saqlash tashkiloti [ogohlantirishicha](https://www.euronews.com/2024/04/19/what-is-the-sugar-scandal-hitting-nestle-and-what-happens-now), bola hayotining dastlabki yillarida shakarga o'rgansa, bir umr shirinlikka o'ch bo'lib qolishi mumkin. Ya'ni Shveytsariyaning o'z kompaniyasi o'z yurtidagi chaqaloqlarni shakardan asraydi, kambag'al davlatlardagi chaqaloqlarni esa yoshligidan shakarga o'rgatadi.",
+      "## Ona suti nima beradi?",
+      "Alloh taolo Qur'onda onalar bolalarini to'liq ikki yil emizishlarini aytgan (Baqara surasi, 233-oyat). Jahon sog'liqni saqlash tashkiloti ham ona sutini ikki yoshgacha va undan keyin ham davom ettirishni [tavsiya qiladi](https://www.who.int/news-room/facts-in-pictures/detail/breastfeeding).",
+      "Tug'ruqdan keyingi birinchi kunlardagi og'iz suti [himoya moddalariga](https://www.who.int/features/factfiles/breastfeeding/en/) shunchalik boyki, uni bolaning birinchi emlashi deb atashadi. Ona suti bilan boqilgan bolalarda [ich ketishlarning qariyb yarmi va nafas yo'llari kasalliklarining uchdan bir qismining](https://www.uib.no/sites/w3.uib.no/files/attachments/lancet_breastfeeding_series_key_messages.pdf) oldi olinadi. Bunday bolalarning aqliy rivojlanishi yaxshiroq bo'lishi, katta bo'lganda esa ortiqcha vazn va qandli diabetga kamroq chalinishi [kuzatilgan](https://pure.qub.ac.uk/en/publications/breastfeeding-in-the-21st-century-epidemiology-mechanisms-and-lif/). [Olimlarning hisobicha](https://www.unicef.org.uk/babyfriendly/lancet-increasing-breastfeeding-worldwide-prevent-800000-child-deaths-every-year/), dunyodagi deyarli barcha bolalar ona suti bilan boqilsa, har yili 800 mingdan ortiq bolaning hayoti saqlab qolinardi.",
+      "Onaga-chi?",
+      "Emizgan onaning bachadoni tug'ruqdan keyin tezroq tiklanadi. Unda ko'krak bezi saratoniga chalinish xavfi kamayadi: shu birgina sabab bilan [dunyoda har yili 20 mingga yaqin ayolning hayoti](https://www.unicef.org.uk/babyfriendly/lancet-increasing-breastfeeding-worldwide-prevent-800000-child-deaths-every-year/) saqlab qolinishi mumkin. Tuxumdon saratoni va qandli diabet xavfi ham [kamayishi aytiladi](https://www.who.int/features/factfiles/breastfeeding/en/). Buning ustiga ona suti bepul, doim tayyor va doim kerakli haroratda bo'ladi.",
+      "## «Sutim kam» deysizmi?",
+      "[Tadqiqotlarga ko'ra](https://pmc.ncbi.nlm.nih.gov/articles/PMC8710095), emizishni erta to'xtatgan onalarning qariyb yarmi buning sababini «sutim kam edi» deb tushuntiradi. Lekin [mutaxassislarning aytishicha](https://www.dal.ca/faculty/health/news-events/news/2017/06/15/health_mythbusters_kathryn_hayward.html), ularning ko'pchiligida sut aslida yetarli bo'lgan. Tibbiy sabab bilan suti haqiqatan yetmaydigan ayollar esa ozchilikni tashkil qiladi.",
+      "Nega shunday bo'ladi?",
+      "Birinchi kunlari sut oz keladi va bu normal holat, chunki yangi tug'ilgan chaqaloqning oshqozoni ham gilos donasidek kichkina bo'ladi. Ona suti esa talabga qarab ko'payadi: bola qancha ko'p emsa, sut shuncha ko'p keladi. «Sutim yetmayapti» deb shishadan kasha berilsa, bola kamroq emadi va sut haqiqatan ham kamayib ketadi. Nestle sotuvchilari aynan shu tuzoqdan foydalangan.",
+      "Bola yetarli sut olayotganini qanday bilish mumkin? Birinchi haftadan keyin uning tagligi kuniga kamida 6 marta ho'l bo'lsa va vazni ortib borsa, demak, sut yetarli. Shubha bo'lsa, «kasha bering» deydigan sotuvchiga emas, shifokorga va emizish bo'yicha mutaxassisga murojaat qiling.",
+      "Gap bolasini aralashma bilan boqishga majbur bo'lgan onalarda emas. Muammo oq xalatda edi: uni kiygan odam shifokor emas, sotuvchi edi.",
+      "> **Bugun sizga «shifokorlar tavsiya qiladi» deb reklama qilinayotgan mahsulotlarni aslida kim tavsiya qilyapti?**",
+      "Bu inshoni oilangizdagi onalarga va bo'lajak onalarga ham yuboring."
+    ].join(PARA)
   }
 
 ];
