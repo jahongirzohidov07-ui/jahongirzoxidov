@@ -55,6 +55,23 @@
       ]
     },
     {
+      "source": "/lugat(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
       "source": "/api/(.*)",
       "headers": [
         {
@@ -124,6 +141,10 @@
     {
       "source": "/progress/:p+",
       "destination": "/progress"
+    },
+    {
+      "source": "/lugat/:kod",
+      "destination": "/lugat"
     }
   ]
 }

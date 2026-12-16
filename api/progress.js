@@ -9,6 +9,8 @@
    POST   /api/progress { kod?, d }      -> saqlash; kod berilmasa yangisi yaratiladi -> { kod }
    DELETE /api/progress?k=<kod>          -> o'chirish
 
+   Lug'at testi natijalari ham shu yerdan (?lugat=..., ?lugat_royxat=1, POST { lugat }): api/_lib/lugat.js
+
    Redis:
      progress   HASH  kod -> JSON { kod, at, yangilangan, d }
        d = sahifa ma'lumoti (ism, maqsad, xulosa, yol, konikma, kunlar, grafik, hafta,
@@ -19,6 +21,7 @@
 const crypto = require('crypto');
 const { configured, redis } = require('./_lib/redis');
 const { clientIp, today, send, checkPin } = require('./_lib/util');
+const { lugat } = require('./_lib/lugat');
 
 const KOD_RE = /^[a-z0-9]{12,32}$/;
 const MAX = 120 * 1024;   /* bitta o'quvchi ma'lumoti, bayt */
@@ -52,6 +55,11 @@ async function cheklov(req) {
 module.exports = async (req, res) => {
   if (!configured()) return send(res, 503, { error: 'Baza ulanmagan' });
   const q = req.query || {};
+
+  /* Lug'at testi (/lugat/<kod>) natijalari shu funksiya orqali o'tadi: api/_lib/lugat.js */
+  if (q.lugat || q.lugat_royxat || req.method === 'POST') {
+    if (await lugat(req, res, readBody)) return;
+  }
 
   if (req.method === 'GET') {
     if (q.royxat) {
