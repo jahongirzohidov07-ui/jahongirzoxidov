@@ -68,7 +68,7 @@ const st = {
 };
 let S = null;
 const KOD = (location.pathname.match(/\/lugat\/([a-z0-9]{12,32})\/?$/) || [])[1] || "";
-const fresh = () => ({ name:"", l1:{}, pos:[0,0,0], l2:{}, fast:0, ms:0, unsent:0 });
+const fresh = () => ({ name:"", l1:{}, pos:[0,0,0], l2:{}, fast:0, ms:0, unsent:0, gen:0 });
 const str1 = () => Array.from({length:N}, (_, i) => S.l1[i] || ".").join("");
 const str2 = () => D.l2.map(x => S.l2[x.id] || ".").join("");
 
@@ -81,9 +81,11 @@ async function sync(){
   try {
     const ac = new AbortController(), to = setTimeout(() => ac.abort(), 15000);
     const r = await fetch("/api/progress", { method:"POST", signal:ac.signal, headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ lugat:KOD, l1:str1(), l2:str2(), pos:S.pos, fast:S.fast, ms:S.ms }) });
+      body: JSON.stringify({ lugat:KOD, gen:S.gen || 0, l1:str1(), l2:str2(), pos:S.pos, fast:S.fast, ms:S.ms }) });
     clearTimeout(to);
     if (!r.ok) throw new Error("saqlanmadi");
+    const j = await r.json().catch(() => ({}));
+    if (j.stale) { sending = false; st.set(KEY + ":" + KOD, ""); return boot(); }   // ustoz testni qayta boshlatgan
     if (!again) S.unsent = 0;
   } catch(e){ S.unsent = 1; }
   st.set(KEY + ":" + KOD, JSON.stringify(S));
@@ -114,7 +116,9 @@ async function boot(){
     draw(`<h1>Internet yo'q</h1><div class="card"><p>Testni boshlash uchun internet kerak. Ulanib, qayta urinib ko'ring.</p></div><button class="btn" id="re">Qayta urinish</button>`);
     $("re").onclick = boot; return;
   }
+  if (local && srv && (srv.gen || 0) > (local.gen || 0)) local = null;      // ustoz qayta boshlatgan: eski javoblar tashlanadi
   S = local && typeof local === "object" ? local : fresh();
+  if (srv) S.gen = srv.gen || 0;
   if (name) S.name = name;
   if (!Array.isArray(S.pos) || S.pos.length < 3) S.pos = [S.pos && S.pos[0] || 0, S.pos && S.pos[1] || 0, 0];
   if (srv && typeof srv.l1 === "string") {     // boshqa qurilmada ishlangan javoblar qo'shiladi, mavjudlari o'chmaydi
@@ -148,7 +152,7 @@ function screen(part){
   const sc = list[idx], pair = {}, g3 = part === 2;          // so'z id -> ma'no indeksi
   let sel = null, armed = false, locked = false; const born = Date.now();
   draw(`<div class="top"><span>${part + 1}-qism</span><span id="sy"></span><span>${idx + 1} / ${list.length}</span></div><div class="bar"><i style="width:${idx / list.length * 100}%"></i></div>
-  <p style="margin:0 2px 10px">${g3 ? "Avval gapni, keyin bo'sh joyga mos so'zni bosing. So'zlar" : "Avval so'zni, keyin uning ma'nosini bosing. Ma'nolar"} ko'proq: ${sc.m.length - sc.w.length} tasi ortiqcha.</p>
+  <p style="margin:0 2px 10px">${g3 ? "Avval gapni, keyin bo'sh joyga mos so'zni bosing. So'zlar" : "Avval so'zni, keyin uning ma'nosini bosing. Ma'nolar"} ko'proq: ${sc.m.length - sc.w.length} tasi ortiqcha. <b>Bilmaganingizni bo'sh qoldiring</b> va pastdagi tugmani bosing.</p>
   <div class="grid ${g3 ? "g3" : ""}"><div class="col" id="ws">${sc.w.map(w => `<button class="it w" data-w="${w}">${g3 ? esc(D.sent[w]).replace("___", "<b>_____</b>") : esc(D.words[w][0])}</button>`).join("")}</div>
   <div class="col" id="ms">${sc.m.map((m, i) => `<button class="it m" data-m="${i}">${esc(m[0])}</button>`).join("")}</div></div>
   <div id="note"></div><div class="foot"><div class="row"><button class="btn ghost" id="back" style="flex:0 0 96px">Menyu</button><button class="btn" id="next">Keyingisi</button></div></div>`);
@@ -157,7 +161,10 @@ function screen(part){
     sc.w.forEach((w, k) => { if (pair[w] == null) return;
       [app.querySelector(`[data-w="${w}"]`), app.querySelector(`[data-m="${pair[w]}"]`)].forEach(b => { b.dataset.c = 1; b.dataset.n = k + 1; b.style.setProperty("--c", COL[k % COL.length]); }); });
     if (sel != null) app.querySelector(`[data-w="${sel}"]`).classList.add("sel");
+    const left = sc.w.filter(w => pair[w] == null).length;          // tugma nima bo'lishini o'zi aytadi
+    $("next").textContent = !left ? "Keyingisi" : left === sc.w.length ? "Hech birini bilmayman →" : `Qolgan ${left} tasini bilmayman →`;
   };
+  paint();
   $("ws").onclick = e => { const b = e.target.closest("[data-w]"); if (!b || locked) return; const w = +b.dataset.w; sel = sel === w ? null : w; armed = false; $("note").innerHTML = ""; paint(); };
   $("ms").onclick = e => { const b = e.target.closest("[data-m]"); if (!b || locked) return; const m = +b.dataset.m;
     const owner = sc.w.find(w => pair[w] === m);
@@ -169,7 +176,6 @@ function screen(part){
   $("next").onclick = () => {
     if (locked) return;
     const empty = sc.w.filter(w => pair[w] == null).length;
-    if (empty && !armed) { armed = true; $("note").innerHTML = `<div class="note">${empty} ta so'z moslanmadi. Ular «bilmayman» deb yoziladi. Shunday bo'lsa, yana bir marta bosing.</div>`; $("note").scrollIntoView({block:"nearest"}); return; }
     locked = true;
     sc.w.forEach(w => { const m = pair[w] == null ? null : sc.m[pair[w]]; (g3 ? S.l2 : S.l1)[w] = !m ? "-" : m[1] === w ? "1" : m[1] === -2 ? "T" : "0"; });
     const dt = Date.now() - born;
@@ -241,8 +247,15 @@ async function admin(){
       <details><summary>Bilmaydi (${r.unknown.length})</summary><div class="chips">${r.unknown.map(w => `<span>${esc(w)}</span>`).join("")}</div></details>
       <details><summary>Tuzoqqa tushdi (${r.trap.length})</summary><div class="chips">${r.trap.map(w => `<span>${esc(w)}</span>`).join("")}</div></details>
       <details><summary>Ma'nosini topdi, gapda topolmadi (${r.weak.length})</summary><div class="chips">${r.weak.map(w => `<span>${esc(w)}</span>`).join("")}</div></details>` : `<p>Hali boshlamagan.</p>`}
+    ${o ? `<button class="btn ghost rs" data-k="${st.kod}" style="margin-top:10px;padding:10px;font-size:14px">Testni qayta boshlatish</button>` : ""}
     <p style="margin-top:10px"><small>Shaxsiy havolasi (faqat o'ziga yuboring):</small></p><input type="text" readonly value="${esc(url)}" onclick="this.select()" style="font-size:13px;font-weight:500"></div>`; }).join("")}`);
   $("rf").onclick = e => { e.preventDefault(); admin(); };
+  app.querySelectorAll(".rs").forEach(b => b.onclick = async () => {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Hamma javobi o'chadi. Tasdiqlash uchun yana bosing"; b.style.color = "var(--warn)"; return; }
+    b.disabled = true; b.textContent = "…";
+    const r = await fetch("/api/progress", { method:"POST", headers:{ "Content-Type":"application/json", "x-admin-pin":pin() }, body: JSON.stringify({ lugat:b.dataset.k, reset:true }) });
+    r.ok ? admin() : (b.textContent = "Bo'lmadi");
+  });
 }
 boot();
 </script>

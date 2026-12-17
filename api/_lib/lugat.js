@@ -4,7 +4,8 @@
 
    O'quvchi o'zining progress kodi bilan kiradi (o'sha maxfiy kod), login yo'q:
    GET  /api/progress?lugat=<kod>             -> { ism, s }          o'z holati (boshqa qurilmada davom etish uchun)
-   POST /api/progress { lugat: <kod>, l1, l2, pos, fast, ms } -> { ok }   har ekrandan keyin
+   POST /api/progress { lugat: <kod>, gen, l1, l2, pos, fast, ms } -> { ok }   har ekrandan keyin
+   POST /api/progress { lugat: <kod>, reset: true } + PIN -> { ok, gen }   ustoz testni qayta boshlatadi (gen oshadi, javoblar tozalanadi)
 
    Faqat PIN bilan:
    GET  /api/progress?lugat_royxat=1          -> { items: [{ kod, ism, l1, l2, pos, fast, ms, boshlangan, yangilangan }] }
@@ -89,14 +90,28 @@ async function lugat(req, res, readBody) {
     if (!b || b.lugat === undefined) { req.body = b; return false; }   /* progress.js davom ettiradi */
     const k = String(b.lugat || '');
     if (!KOD_RE.test(k)) { send(res, 400, { error: 'kod' }); return true; }
+    if (b.reset) {                                   /* ustoz testni qayta boshlatadi: faqat PIN bilan */
+      const auth = await checkPin(req);
+      if (!auth.ok) { send(res, auth.locked ? 429 : 401, { error: auth.reason }); return true; }
+      try {
+        const eski = parse(await redis('HGET', 'lugat', k)) || {};
+        const o = { kod: k, gen: butunSon(eski.gen, 1e6) + 1, l1: '.'.repeat(406), l2: '.'.repeat(88), pos: [0, 0, 0], fast: 0, ms: 0, boshlangan: '', yangilangan: today(), vaqt: new Date().toISOString() };
+        await redis('HSET', 'lugat', k, JSON.stringify(o));
+        send(res, 200, { ok: true, gen: o.gen });
+      } catch (e) { send(res, 500, { error: 'redis' }); }
+      return true;
+    }
     if (!L1_RE.test(String(b.l1 || '')) || !L2_RE.test(String(b.l2 || ''))) { send(res, 400, { error: 'javoblar' }); return true; }
     if (!(await cheklov(req))) { send(res, 429, { error: 'Juda ko\'p so\'rov. Birozdan keyin urinib ko\'ring' }); return true; }
     try {
       if ((await ismi(k)) === null) { send(res, 404, { error: 'Havola noto\'g\'ri' }); return true; }
       const eski = parse(await redis('HGET', 'lugat', k)) || {};
+      /* qayta boshlatilgandan keyin eski qurilmadan kelgan javoblar qabul qilinmaydi */
+      if (butunSon(b.gen, 1e6) < butunSon(eski.gen, 1e6)) { send(res, 200, { ok: true, stale: true, gen: eski.gen }); return true; }
       const pos = [0, 1, 2].map(i => Math.max(butunSon((b.pos || [])[i], 200), butunSon((eski.pos || [])[i], 200)));
       const o = {
         kod: k,
+        gen: butunSon(eski.gen, 1e6),
         l1: birlashtir(eski.l1, b.l1),
         l2: birlashtir(eski.l2, b.l2),
         pos,
