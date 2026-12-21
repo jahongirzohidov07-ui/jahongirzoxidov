@@ -5,7 +5,7 @@
 
 const VORONKALAR = {
   /* kirdi -> sahifa bo'limlari (tartib bilan) -> oxiri -> «Yozish» */
-  ielts: ['kirdi', 'muammo', 'keys', 'dastur', 'kun', 'sir', 'narx', 'kimga', 'savol', 'oxiri', 'yozdi']
+  ielts: ['kirdi', 'muammo', 'keys', 'hikoya', 'dastur', 'kun', 'narx', 'kimga', 'savol', 'oxiri', 'yozdi']
 };
 
 const QADAM_NOMI = {
@@ -14,7 +14,7 @@ const QADAM_NOMI = {
   keys: "«Bitta xato, uch xil sabab»",
   dastur: "«Dastur qanday ishlaydi»",
   kun: "«Bir kuningiz shunday o'tadi»",
-  sir: "«Natijalaringiz sir saqlanadi»",
+  hikoya: '«Nega aynan shu format»',
   narx: '«Narxi»',
   kimga: '«Kimlar uchun»',
   savol: '«Savollar»',
@@ -29,7 +29,7 @@ const TUGMALAR = {
 
 /* Savollar bo'limi: tartibi sahifadagi <details> tartibi bilan bir xil bo'lsin */
 const SAVOLLAR = {
-  ielts: ["Dars online bo'ladimi?", 'Kuniga qancha vaqt kerak?', "Darajam B1 dan past bo'lsa-chi?", "Qabul qanday bo'ladi?", "Natijalarimni kimdir ko'radimi?"]
+  ielts: ["Dars online bo'ladimi?", 'Kuniga qancha vaqt kerak?', "Darajam B1 dan past bo'lsa-chi?", "Qabul qanday bo'ladi?", "Natijalarimni kimdir ko'radimi?", "To'g'ri kelmasa-chi?"]
 };
 
 /* Bo'sh joylar: boshqaruv panelida o'zgartiriladi (Redis: joy:<nom>).

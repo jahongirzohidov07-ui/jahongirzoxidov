@@ -33,11 +33,15 @@ h3{font:600 17px/1.35 Inter,sans-serif;margin:0 0 4px}
 p{margin:0 0 14px;text-wrap:pretty}
 .lead{font-size:19px;color:var(--soft)}
 section{padding:44px 0 0}
-.hero{padding-top:38px}
+.hero{padding-top:28px}
 .quote{font:500 italic 20px/1.4 'Literata',serif;color:var(--indigo);margin:0 0 4px}
 .quote-izoh{font:500 14.5px/1.5 Inter,sans-serif;color:var(--soft);margin:0;max-width:34em}
 /* Kim gapiryapti: yuz va so'z yonma-yon */
-.soz{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start;margin:0 0 22px}
+.kimlik{display:flex;align-items:center;gap:10px;font:500 12.5px/1.3 Inter,sans-serif;color:var(--soft)}
+.kimlik .yuz{width:40px;height:40px}
+.kimlik b{display:block;font:600 13.5px/1.3 Inter,sans-serif;color:var(--ink)}
+.javob{font:400 17.5px/1.6 'Literata',serif;color:var(--ink);margin:0 0 14px}
+.hero .lead{font-size:17.5px}
 .yuz{display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--rule)}
 .kim{display:inline-flex;align-items:center;gap:12px;margin-top:34px;text-align:left;font:500 14px/1.35 Inter,sans-serif;color:var(--soft)}
 .kim .yuz{width:48px;height:48px}
@@ -78,6 +82,14 @@ section{padding:44px 0 0}
 }
 .case{border-left:3px solid var(--gold);padding:2px 0 2px 18px;margin:18px 0}
 .case p{margin-bottom:8px}
+.kafolat{margin:18px 0 0;padding:16px 18px 16px 52px;position:relative;background:#E8F2EB;border:1.5px solid var(--ok);border-radius:14px;font-size:16px;line-height:1.5}
+.kafolat::before{content:"";position:absolute;left:16px;top:17px;width:24px;height:24px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.4l2.3 2.3 4.6-5' fill='none' stroke='%23FBF7EF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
+.kafolat b{display:block;font:700 15px/1.3 Inter,sans-serif;color:var(--ok);margin-bottom:2px}
+.vs-izoh{margin:16px 0 0;font-size:16px;color:var(--soft)}
+.tekshir{margin:22px 0 0;padding:18px 20px;background:var(--surface);border:1px dashed var(--ok);border-radius:14px}
+.tekshir h3{color:var(--ok);margin-bottom:6px}
+.tekshir p{font-size:16px;margin:0 0 8px}.tekshir p:last-child{margin:0}
+.tekshir ol{margin:4px 0 10px;padding-left:22px;font:600 16px/1.6 Inter,sans-serif;color:var(--ink)}
 .three{display:grid;gap:10px;margin:16px 0 6px}
 .three div{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;font-size:16px}
 .three b{font:700 14px Inter,sans-serif;color:var(--gold);display:block;margin-bottom:4px}
@@ -133,19 +145,12 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
 </head>
 <body>
 <main>
-  <div class="top"><a href="/">Jahongir Zoxidov</a><span>IELTS · shaxsiy dastur</span></div>
+  <div class="top"><a href="/" class="kimlik"><img class="yuz" src="/assets/jahongir-yuz.jpg" width="40" height="40" alt=""><span><b>Jahongir Zoxidov</b>Jony Academy asoschisi</span></a><span>IELTS · shaxsiy dastur</span></div>
 
   <section class="hero">
-    <div class="soz">
-      <img class="yuz" src="/assets/jahongir-yuz.jpg" width="56" height="56" alt="Jahongir Zoxidov">
-      <div>
-        <p class="quote">"O'zingiz dars o'tmaysizmi?"</p>
-        <p class="quote-izoh">Bu savolni menga ko'p berishadi. O'tardim. Ikki yil oldin individual darsim oyiga 5&nbsp;000&nbsp;000&nbsp;so'm edi, vaqtim yetmagani uchun to'xtatdim. Hozir vaqtim bor, shuning uchun 10 kishigacha individual online olaman: har kuni, har biriga alohida.</p>
-      </div>
-    </div>
-    <span class="eyebrow">Personalized teaching</span>
-    <h1>Dastur sizning xatolaringizdan tuziladi</h1>
-    <p class="lead">Guruh yo'q. Tayyor kitobning navbatdagi sahifasi yo'q. IELTS 7.0 va undan yuqori ball uchun har kuni faqat sizga tayyorlanadigan vazifa va har kuni keladigan feedback.</p>
+    <h1>«O'zingiz dars o'tmaysizmi?»</h1>
+    <p class="javob">Bu savolni menga ko'p berishadi. O'tardim. Ikki yil oldin individual darsim oyiga 5&nbsp;000&nbsp;000&nbsp;so'm edi, vaqtim yetmagani uchun to'xtatdim. Hozir vaqtim bor, shuning uchun 10 kishigacha individual online olaman: har kuni, har biriga alohida.</p>
+    <p class="lead">Oylab bir xil ballda turibsizmi? Sababini xatolaringiz ichidan topamiz. IELTS 7.0 va undan yuqori ball uchun har kuni faqat sizga tayyorlanadigan vazifa va har kuni keladigan feedback.</p>
     <div>
       <a class="btn cta" href="https://t.me/JahongirZokhidov?text=IELTS" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 12.7l-4.8-1.5c-1-.3-1-1 .2-1.5L20.5 2.9c.9-.3 1.7.2 1.4 1.4z"/></svg>
@@ -183,6 +188,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
         </ul>
       </div>
     </div>
+    <p class="vs-izoh">Test natijalaringiz, javoblaringiz va xatolaringizni faqat siz va men ko'ramiz. Guruh oldida xato qilishdan tortinadiganlar bu yerda bemalol ishlaydi.</p>
   </section>
 
   <section data-qadam="keys">
@@ -200,18 +206,35 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     </div>
     <div class="case">
       <p>Uchalasiga bir xil mavzuni qayta tushuntirsangiz, faqat birinchisiga yordam beradi. Shifokor ham uchta bemorga bitta dori yozmaydi.</p>
+      <p>Bu oddiy misol. 6.0–6.5 dagi o'quvchida xato boshqa joyda chiqadi, sababi esa shu uchtadan biri bo'ladi.</p>
       <p><strong>Ball sizga qayerda turganingizni aytadi. Nega o'sha yerda turganingizni faqat xatoning tahlili aytadi.</strong></p>
     </div>
+    <div class="tekshir">
+      <h3>O'zingiz tekshiring</h3>
+      <p>Oxirgi Writing'ingizdan bitta xatoni oling va o'zingizga uchta savol bering:</p>
+      <ol>
+        <li>Qoidani bilamanmi?</li>
+        <li>Qayerda ishlatilishini bilamanmi?</li>
+        <li>Tez yozganda qo'llay olamanmi?</li>
+      </ol>
+      <p>Qaysi savolga birinchi bo'lib "yo'q" desangiz, sababingiz o'sha.</p>
+    </div>
+  </section>
+
+  <section data-qadam="hikoya">
+    <h2>Nega aynan shu format</h2>
+    <p>Individual darsda har bir o'quvchining xatosini alohida ko'rib, sababiga qarab ishlardim. Lekin har biriga jonli dars o'tishga vaqtim yetmay qoldi va to'xtatdim.</p>
+    <p>O'quvchiga har kuni eng ko'p kerak bo'ladigan narsa uning xatosining sababi va shu sababga mos vazifa. Buni har kuni yozma qilsa bo'ladi, jonli darsni esa kerak joyda o'tsa bo'ladi.</p>
+    <p>Shuning uchun dastur online: individual darsdagi e'tibor qoladi, narxi esa 9 baravardan ko'proq past.</p>
   </section>
 
   <section data-qadam="dastur">
     <h2>Dastur qanday ishlaydi</h2>
+    <p>Shifokor kabi: avval tashxis, keyin dori, keyin kuzatuv.</p>
     <ol class="steps">
-      <li><h3>Darajangiz tekshiriladi</h3><p>Qaysi so'zlarni bilmaysiz, qaysi savol turida ball yo'qotasiz, Writing'da qaysi xato takrorlanadi, hammasi boshida aniqlanadi.</p></li>
-      <li><h3>Materiallar xatolaringizdan tayyorlanadi</h3><p>Kecha xato qilgan joyingiz bugungi vazifangizga aylanadi. Bilgan narsangizga vaqt sarflanmaydi.</p></li>
-      <li><h3>Dastur progressingizga qarab o'zgaradi</h3><p>Mavzuni tez o'zlashtirsangiz, oldinga o'tamiz. Qiynalsangiz, o'sha joyda to'xtab, boshqa yo'l bilan tushuntiraman.</p></li>
-      <li><h3>Hammasi vaqtingizga qarab tuziladi</h3><p>Kuniga bir soat ajratasizmi yoki uch soatmi, hajm shunga moslanadi. Ishlaydigan odam ham, talaba ham bajara oladi.</p></li>
-      <li><h3>O'sishingizni o'zingiz ko'rib borasiz</h3><p>Shaxsiy sahifangizda har bir ko'nikma, mock natijalari va takrorlanayotgan xatolaringiz ko'rinib turadi.</p></li>
+      <li><h3>Tashxis</h3><p>Bepul daraja testi. Qaysi so'zlarni bilmaysiz, qaysi savol turida ball yo'qotasiz, Writing'da qaysi xato takrorlanadi va har bir xatoning sababi nima, hammasi boshida aniqlanadi.</p></li>
+      <li><h3>Dori</h3><p>Har kuni ertalab vazifa keladi. U kechagi xatolaringizdan tayyorlanadi, hajmi esa siz ajrata oladigan vaqtga moslanadi: kuniga bir soatmi yoki uch soatmi. Bilgan narsangizga vaqt sarflanmaydi.</p></li>
+      <li><h3>Kuzatuv</h3><p>Kechqurun feedback, yakshanba mock test. Mavzuni tez o'zlashtirsangiz, oldinga o'tamiz. Qiynalsangiz, o'sha joyda to'xtab, boshqa yo'l bilan tushuntiraman. O'sishingizni shaxsiy sahifangizda ko'rib borasiz.</p></li>
     </ol>
   </section>
 
@@ -226,10 +249,6 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     </div>
   </section>
 
-  <div class="sir" data-qadam="sir">
-    <h2>Natijalaringiz sir saqlanadi</h2>
-    <p>Test natijalaringiz, javoblaringiz va xatolaringizni faqat siz va men ko'ramiz. Guruh oldida xato qilishdan tortinadiganlar bu yerda bemalol ishlaydi.</p>
-  </div>
 
   <section id="narx" data-qadam="narx">
     <h2>Narxi</h2>
@@ -240,7 +259,8 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
       <div class="per">so'm, oyiga</div>
     </div>
     <p style="margin-top:16px">Endi dastur online ishlaydi: vazifa va feedback har kuni yozma keladi, jonli darsni kerak joyda o'tamiz. Oyiga 540&nbsp;000&nbsp;so'm kuniga taxminan 18&nbsp;000&nbsp;so'mga tushadi.</p>
-    <p>Har bir o'quvchiga har kuni alohida vaqt ajrataman. <span class="jw" data-joy="narx">Shu sababli faqat 10 kishi olaman, hozir 8 ta joy bo'sh.</span></p>
+    <p>Har bir o'quvchiga har kuni alohida vaqt ajrataman. <span class="jw" data-joy="narx">Shu sababli faqat 10 kishi olaman, hozir 8 ta joy bo'sh.</span> 10 kishi to'lgach, boshqa odam olinmaydi.</p>
+    <div class="kafolat"><b>Birinchi hafta</b>To'lov qilib, bir hafta o'qib ko'rasiz. To'g'ri kelmasa, to'lagan pulingizni qaytaraman.</div>
   </section>
 
   <section data-qadam="kimga">
@@ -251,6 +271,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
         <ul>
           <li>Darajangiz kamida B1</li>
           <li>Maqsadingiz 7.0 va undan yuqori</li>
+          <li>Ayniqsa, IELTS yoki mock'da 6.0–6.5 atrofida oylab turib qolgan bo'lsangiz</li>
           <li>Har kuni vazifa bajarishga tayyorsiz</li>
         </ul>
       </div>
@@ -269,9 +290,10 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     <h2>Savollar</h2>
     <details><summary>Dars online bo'ladimi?</summary><p>Ha, dastur online. Vazifa va feedback har kuni yozma keladi, kerak bo'lgan joyda jonli dars o'tamiz.</p></details>
     <details><summary>Kuniga qancha vaqt kerak?</summary><p>Buni birinchi suhbatda birga belgilaymiz. Reja siz ajrata oladigan vaqtga qarab tuziladi va shu vaqtda bajarib bo'ladigan hajm beriladi.</p></details>
-    <details><summary>Darajam B1 dan past bo'lsa-chi?</summary><p>Hozircha bu dasturga faqat B1 va undan yuqori darajadagilar olinadi. Darajangizni daraja testi ko'rsatadi.</p></details>
+    <details><summary>Darajam B1 dan past bo'lsa-chi?</summary><p>Hozircha bu dasturga faqat B1 va undan yuqori darajadagilar olinadi. Testni baribir ishlang: darajangizni va qayerdan boshlash kerakligini aytaman.</p></details>
     <details><summary>Qabul qanday bo'ladi?</summary><p>Telegramda "IELTS" deb yozasiz. Bepul daraja testini ishlaysiz. Natijaga qarab sizga mos reja qanday bo'lishini aytaman, keyin qaror qilasiz.</p></details>
     <details><summary>Natijalarimni kimdir ko'radimi?</summary><p>Yo'q. Shaxsiy sahifangiz faqat sizga beriladigan yopiq havola orqali ochiladi.</p></details>
+    <details><summary>To'g'ri kelmasa-chi?</summary><p>To'lov qilib, birinchi hafta o'qib ko'rasiz. To'g'ri kelmasa, to'lagan pulingizni qaytaraman.</p></details>
   </section>
 
   <div class="end" id="oxiri" data-qadam="oxiri">
@@ -372,7 +394,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     if (el('dots')) el('dots').innerHTML = d;
     yoz('narx', bosh > 0 ? 'Shu sababli faqat ' + jami + ' kishi olaman, hozir ' + bosh + " ta joy bo'sh." : 'Shu sababli faqat ' + jami + " kishi olaman, hozir bo'sh joy qolmadi.");
     yoz('oxiri', bosh > 0 ? bosh + " ta joy bo'sh" : "Joylar to'ldi");
-    if (bosh === 0) yoz('oxiri-izoh', "Keyingi guruh haqida bilish uchun bitta so'z yozing.");
+    if (bosh === 0) yoz('oxiri-izoh', 'Qabul yopildi.');
     yoz('bar', bosh > 0 ? bosh + " ta joy bo'sh" : 'Joy qolmadi');
   }
   function joyTayyor() { document.documentElement.classList.add('joy-ok'); }
