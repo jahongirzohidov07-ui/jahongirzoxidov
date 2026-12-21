@@ -134,6 +134,18 @@
   .post-t { margin-top: 14px; }
   .vor-eng { margin: 0 0 12px; padding: 12px 14px; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.5; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--gold, #9C7A3C); border-radius: 10px; }
   .manba-t tr.vor-tox td { background: rgba(156, 122, 60, 0.10); }
+  .manba-t tr.harakat-bosh td { border-top: 2px solid var(--indigo); }
+  .it-h { font-family: 'Inter', sans-serif; font-size: 15px; margin: 22px 0 8px; }
+  .it-h small { font-weight: 500; color: var(--ink-soft); }
+  .it-t tbody tr { cursor: pointer; }
+  .it-t tbody tr.on td { background: rgba(59, 74, 107, 0.08); }
+  .it-t .kod { font-family: ui-monospace, Menlo, monospace; font-weight: 700; letter-spacing: 0.04em; }
+  .it-det td { background: var(--parchment); font-size: 13.5px; line-height: 1.5; }
+  .it-det ol { margin: 4px 0 0; padding-left: 20px; }
+  .it-det li { margin: 6px 0; }
+  .it-det .no { color: #8A3B2E; text-decoration: line-through; }
+  .it-det .ok { color: #2F6B4F; font-weight: 600; }
+  .it-det small { color: var(--ink-soft); }
 
   /* O'qish chuqurligi */
   .cq-izoh { font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.6; color: var(--ink-soft); margin: -6px 0 16px; max-width: 760px; }
@@ -277,7 +289,10 @@
       <h2>IELTS taklif sahifasi <small>jahongirzoxidov.uz/ielts</small></h2>
       <div id="joyBox"></div>
       <div id="vorBox"><div class="empty">Yuklanmoqda…</div></div>
-      <p class="manba-izoh">Bo'lim ekranning yuqori qismiga chiqqanda «yetdi» deb sanaladi; pastroqdagi bo'limga yetgan odam oldingilaridan ham o'tgan hisoblanadi. Postlarni alohida sanash uchun kanal havolasi oxiriga belgi qo'shing: <b>jahongirzoxidov.uz/ielts?tg=p1</b>, keyingi postga <b>?tg=p2</b> (lotin harf, raqam, - va _; 16 belgigacha). Har qadamda bir odam bir marta sanaladi: bir necha postdan kirsa, qadam unga birinchi yetgan paytidagi postga yoziladi. Telegram ichidagi brauzer bu brauzerdan alohida, shuning uchun havolani o'zingiz Telegram'dan ochsangiz, u ham sanaladi. Foiz o'zidan oldingi qadamga nisbatan. «Yozish»ni bosgan odam Telegram'ga o'tadi, lekin xabar yozgan-yozmaganini sayt ko'rmaydi: uni Telegram'da «IELTS» deb yozganlar soni bilan solishtiring. Post ko'rishlari sonini Telegram'ning o'zidan olasiz. Shu brauzerdan kirishlaringiz sanalmaydi.</p>
+      <h3 class="it-h">Test natijalari <small id="itCount"></small></h3>
+      <input class="mk-q" id="itQidir" type="text" placeholder="Natija kodi bo'yicha qidirish (masalan K7Q2X)" autocomplete="off" autocapitalize="characters">
+      <div id="itBox"><div class="empty">Yuklanmoqda…</div></div>
+      <p class="manba-izoh">Bo'lim ekranning yuqori qismiga chiqqanda «yetdi» deb sanaladi; pastroqdagi bo'limga yetgan odam oldingilaridan ham o'tgan hisoblanadi. Postlarni alohida sanash uchun kanal havolasi oxiriga belgi qo'shing: <b>jahongirzoxidov.uz/ielts?tg=p1</b>, keyingi postga <b>?tg=p2</b> (lotin harf, raqam, - va _; 16 belgigacha). Har qadamda bir odam bir marta sanaladi: bir necha postdan kirsa, qadam unga birinchi yetgan paytidagi postga yoziladi. Telegram ichidagi brauzer bu brauzerdan alohida, shuning uchun havolani o'zingiz Telegram'dan ochsangiz, u ham sanaladi. Bo'limlar foizi o'zidan oldingi bo'limga nisbatan. Test qadamlari esa o'z asosiga nisbatan: test sahifasini ochganlar — sahifani ochganlardan, boshlaganlar — test sahifasini ochganlardan, tugatganlar — boshlaganlardan, Telegramga yozishni bosganlar — tugatganlardan (natija sahifasidagi tugma bo'yicha; «Savollar»dagi havoladan testsiz yozganlar alohida). Telegram tugmasini bosgan odam xabarni yuborgan-yubormaganini sayt ko'rmaydi: uni Telegram'ga kelgan natija kodlari soni bilan solishtiring. Kod kelganda shu yerda qidiring: qaysi savollarda xato qilgani ko'rinadi. Post ko'rishlari sonini Telegram'ning o'zidan olasiz. Shu brauzerdan kirishlaringiz sanalmaydi.</p>
     </section>
 
     <section>
@@ -529,22 +544,36 @@
     const manbalar = {};
     Object.keys(v.manba || {}).forEach(k => { const i = k.indexOf('|'); const q = k.slice(0, i), m = k.slice(i + 1); (manbalar[m] = manbalar[m] || {})[q] = v.manba[k]; });
     const mk = Object.keys(manbalar).sort((a, b) => (manbalar[b].kirdi || 0) - (manbalar[a].kirdi || 0));
-    /* «Yozish» bo'limlardan biri emas: uni ochganlarga nisbatan ko'rsatamiz */
-    const oldingi = (q, i) => q === 'yozdi' ? (foiz(n(q), bosh) + ' <small>ochganlardan</small>') : (i ? foiz(n(q), n(v.qadamlar[i - 1])) : '');
-    /* Eng ko'p odam qayerda chiqib ketyapti */
-    const bolim = v.qadamlar.filter(q => q !== 'yozdi');
+    /* Test qadamlari bo'limlardan keyin, lekin odam ularga bo'limlarni o'qimasdan ham o'tadi:
+       har biri o'z asosiga nisbatan foizlanadi */
+    const har = v.harakat || {};
+    const asosNomi = { kirdi: 'ochganlardan', testga: 'test sahifasini ochganlardan', boshladi: 'boshlaganlardan', tugatdi: 'tugatganlardan' };
+    /* Telegramga yozganlar ikki xil: test natijasidan va testsiz («Savollar»dagi havola).
+       Foiz faqat natijadan yozganlar bo'yicha, testsizlar alohida ko'rsatiladi */
+    const tg = v.tugma || {};
+    const oldingi = (q, i) => {
+      if (q === 'yozdi' && har[q]) return foiz(tg.natija || 0, n(har[q])) + ' <small>' + asosNomi[har[q]] + (tg.savol ? ', yana ' + tg.savol + ' testsiz' : '') + '</small>';
+      return har[q] ? (foiz(n(q), n(har[q])) + ' <small>' + (asosNomi[har[q]] || '') + '</small>') : (i ? foiz(n(q), n(v.qadamlar[i - 1])) : '');
+    };
+    const birinchiHarakat = v.qadamlar.find(q => har[q]);
+    /* Eng ko'p odam qayerda chiqib ketyapti (faqat bo'limlar ichida) */
+    const bolim = v.qadamlar.filter(q => !har[q]);
     let eng = null;
     bolim.forEach((q, i) => { if (!i) return; const ket = n(bolim[i - 1]) - n(q); if (ket > 0 && (!eng || ket > eng.ket)) eng = { ket, dan: bolim[i - 1], ga: q, foiz: foiz(ket, n(bolim[i - 1])) }; });
-    const tugmaQator = Object.keys(v.tugmalar || {}).some(t => (v.tugma || {})[t])
-      ? '<p class="manba-izoh">«Yozish» qaysi tugmadan bosildi: ' + Object.keys(v.tugmalar).map(t => esc(v.tugmalar[t]) + ' <b>' + ((v.tugma || {})[t] || 0) + '</b>').join(' · ') + '</p>' : '';
+    const tugmaSarlavha = { testga: 'Testga qaysi tugmadan o\'tdi', yozdi: 'Telegramga qayerdan yozdi' };
+    const tugmaQator = Object.keys(v.tugmalar || {}).map(qd => {
+      const ro = v.tugmalar[qd] || {};
+      if (!Object.keys(ro).some(t => (v.tugma || {})[t])) return '';
+      return '<p class="manba-izoh">' + esc(tugmaSarlavha[qd] || qd) + ': ' + Object.keys(ro).map(t => esc(ro[t]) + ' <b>' + ((v.tugma || {})[t] || 0) + '</b>').join(' · ') + '</p>';
+    }).join('');
     const savolQator = (v.savollar || []).some((_, i) => (v.savol || {})[i])
       ? '<p class="manba-izoh">Ochilgan savollar: ' + v.savollar.map((t, i) => ({ t, k: (v.savol || {})[i] || 0 })).filter(x => x.k).sort((a, b) => b.k - a.k).map(x => esc(x.t) + ' <b>' + x.k + '</b>').join(' · ') + '</p>' : '';
     const qayerda = q => q === v.qadamlar[0] ? 'birinchi ekranda' : esc(v.nomlar[q] || q) + ' bo\'limida';
     box.innerHTML = (eng ? '<p class="vor-eng">Eng ko\'p odam <b>' + qayerda(eng.dan) + '</b> to\'xtayapti: keyingi bo\'limga ' + eng.ket + ' kishi (' + eng.foiz + ') yetmadi.</p>' : '') +
       '<table class="manba-t"><thead><tr><th>Qayergacha yetdi</th><th class="r">Bugun</th><th class="r">Jami</th><th class="r">Oldingisidan</th><th class="bar"></th></tr></thead><tbody>' +
-      v.qadamlar.map((q, i) => '<tr' + (eng && q === eng.dan ? ' class="vor-tox"' : '') + '><td>' + esc(v.nomlar[q] || q) + '</td><td class="r">' + ((v.bugun || {})[q] || 0) + '</td><td class="r"><b>' + n(q) + '</b></td><td class="r">' + oldingi(q, i) + '</td><td class="bar"><div class="barline"><i style="width:' + (n(q) / bosh * 100).toFixed(1) + '%"></i></div></td></tr>').join('') +
+      v.qadamlar.map((q, i) => '<tr' + (eng && q === eng.dan ? ' class="vor-tox"' : (q === birinchiHarakat ? ' class="harakat-bosh"' : '')) + '><td>' + esc(v.nomlar[q] || q) + '</td><td class="r">' + ((v.bugun || {})[q] || 0) + '</td><td class="r"><b>' + n(q) + '</b></td><td class="r">' + oldingi(q, i) + '</td><td class="bar"><div class="barline"><i style="width:' + (n(q) / bosh * 100).toFixed(1) + '%"></i></div></td></tr>').join('') +
       '</tbody></table>' + tugmaQator + savolQator +
-      (mk.length ? '<p class="manba-izoh">Manba bo\'yicha (ochdi / yozishni bosdi): ' + mk.map(m => esc(manbaNom(m, stats.manba && stats.manba.nomlar)) + ' <b>' + (manbalar[m].kirdi || 0) + ' / ' + (manbalar[m].yozdi || 0) + '</b>').join(' · ') + '</p>' : '') +
+      (mk.length ? '<p class="manba-izoh">Manba bo\'yicha (ochdi / testni tugatdi / Telegramga yozdi): ' + mk.map(m => esc(manbaNom(m, stats.manba && stats.manba.nomlar)) + ' <b>' + (manbalar[m].kirdi || 0) + ' / ' + (manbalar[m].tugatdi || 0) + ' / ' + (manbalar[m].yozdi || 0) + '</b>').join(' · ') + '</p>' : '') +
       postJadval(v);
   }
 
@@ -554,13 +583,52 @@
     Object.keys(v.post || {}).forEach(k => { const i = k.indexOf('|'); const q = k.slice(0, i), t = k.slice(i + 1); (p[t] = p[t] || {})[q] = v.post[k]; });
     const teglar = Object.keys(p).sort((a, b) => (p[b].kirdi || 0) - (p[a].kirdi || 0));
     if (!teglar.length) return '<p class="manba-izoh">Post bo\'yicha: hali belgili havola (?tg=p1) orqali kirgan yo\'q.</p>';
-    const qisqa = { kirdi: 'Ochdi', keys: 'Keys', narx: 'Narx', oxiri: 'Oxiri', yozdi: 'Yozdi' };
+    const qisqa = { kirdi: 'Ochdi', keys: 'Keys', narx: 'Narx', testga: 'Test', tugatdi: 'Tugatdi', yozdi: 'Yozdi' };
     const ust = Object.keys(qisqa).filter(q => v.qadamlar.indexOf(q) >= 0);
     return '<table class="manba-t post-t"><thead><tr><th>Post</th>' + ust.map(q => '<th class="r">' + esc(qisqa[q]) + '</th>').join('') + '<th class="r">Yozdi / ochdi</th></tr></thead><tbody>' +
       teglar.map(t => '<tr><td><b>' + esc(t) + '</b></td>' + ust.map(q => '<td class="r">' + (p[t][q] || 0) + '</td>').join('') +
         '<td class="r">' + ((p[t].kirdi || 0) ? Math.round((p[t].yozdi || 0) / p[t].kirdi * 100) + '%' : '') + '</td></tr>').join('') +
       '</tbody></table>';
   }
+
+  /* ---------- bepul test natijalari ---------- */
+  let itest = null, itOpen = '';
+  function loadItest() {
+    api('/api/stats?itest=royxat').then(d => { itest = d; renderItest(); })
+      .catch(e => { if (e.auth) return; document.getElementById('itBox').innerHTML = '<div class="err">Test natijalari olinmadi: ' + esc(e.message) + '</div>'; });
+  }
+  function itVaqt(iso) {
+    const d = new Date(new Date(iso).getTime() + 5 * 3600 * 1000).toISOString();
+    return d.slice(8, 10) + '.' + d.slice(5, 7) + ' ' + d.slice(11, 16);
+  }
+  function renderItest() {
+    const box = document.getElementById('itBox');
+    const d = itest;
+    if (!d) return;
+    const q = (document.getElementById('itQidir').value || '').trim().toUpperCase();
+    const list = d.natijalar.filter(x => !q || String(x.k).indexOf(q) >= 0);
+    document.getElementById('itCount').textContent = d.natijalar.length ? '· ' + d.natijalar.length + ' ta' : '';
+    if (!d.natijalar.length) { box.innerHTML = '<div class="empty">Hali hech kim testni tugatmagan.</div>'; return; }
+    if (!list.length) { box.innerHTML = '<div class="empty">Bu kod topilmadi.</div>'; return; }
+    const sabab = ids => (ids || []).length ? ids.map(id => (d.sabablar[id] || {}).nom || id).join(' + ') : '—';
+    const qn = d.qismlar.map(x => x.nom.split(' ')[0].slice(0, 4));
+    box.innerHTML = '<table class="manba-t it-t"><thead><tr><th>Vaqt</th><th>Kod</th><th class="r">Ball</th><th class="r jami">' + esc(qn.join(' / ')) + '</th><th>Daraja</th><th>Sabab</th><th class="jami">Post</th><th class="r jami">Vaqti</th></tr></thead><tbody>' +
+      list.map(x => '<tr data-k="' + esc(x.k) + '"' + (x.k === itOpen ? ' class="on"' : '') + '><td>' + itVaqt(x.ts) + '</td><td class="kod">' + esc(x.k) + (x.e ? ' <small>(siz)</small>' : '') + '</td><td class="r"><b>' + x.t + '</b>/' + d.savollar.length + '</td><td class="r jami">' + (x.b || []).join(' / ') + '</td><td>' + esc(((d.darajalar[x.l] || {}).nom) || x.l) + '</td><td>' + esc(sabab(x.s)) + '</td><td class="jami">' + esc(x.teg || '') + '</td><td class="r jami">' + Math.round((x.sek || 0) / 60) + ' daq</td></tr>' +
+        (x.k === itOpen ? '<tr class="it-det"><td colspan="8">' + itBatafsil(x) + '</td></tr>' : '')).join('') +
+      '</tbody></table>';
+    box.querySelectorAll('tbody tr[data-k]').forEach(tr => tr.addEventListener('click', () => { const k = tr.getAttribute('data-k'); itOpen = itOpen === k ? '' : k; renderItest(); }));
+  }
+  function itBatafsil(x) {
+    const d = itest;
+    if (x.v !== d.ver) return 'Bu natija savollarning eski versiyasida (' + esc(x.v) + ') ishlangan, batafsil ko\'rinmaydi.';
+    const mav = {}; d.mavzular.forEach(m => { mav[m.id] = m.nom; });
+    const qis = {}; d.qismlar.forEach(m => { qis[m.id] = m.nom; });
+    const xato = d.savollar.map((s, i) => ({ s, j: x.j[i] === '-' ? -1 : Number(x.j[i]) })).filter(o => o.j !== o.s.togri);
+    if (!xato.length) return 'Hamma javob to\'g\'ri.';
+    return '<b>Xatolar (' + xato.length + ')</b><ol>' + xato.map(o => '<li><small>' + esc(qis[o.s.qism]) + ' · ' + esc(mav[o.s.mavzu]) + '</small><br>' + esc(o.s.gap.replace(/[\[\]]/g, '')) +
+      '<br>Javobi: ' + (o.j < 0 ? 'berilmagan' : '<span class="no">' + esc(o.s.variantlar[o.j]) + '</span>') + ' · ' + (o.s.qism === 'qollash' ? 'Xato qism' : 'To\'g\'risi') + ': <span class="ok">' + esc(o.s.variantlar[o.s.togri]) + '</span></li>').join('') + '</ol>';
+  }
+  document.getElementById('itQidir').addEventListener('input', () => { itOpen = ''; renderItest(); const v = document.getElementById('itQidir').value.trim().toUpperCase(); if (itest && v.length === 5 && itest.natijalar.some(x => x.k === v)) { itOpen = v; renderItest(); } });
 
   /* ---------- murojaatlar ---------- */
   let mur = { items: [], turlar: {} }, murTuri = '';
@@ -761,6 +829,7 @@
       renderEssays();
       renderPrograms(p);
       loadMk();
+      loadItest();
       loadMur();
       loadQor();
       loadChuq();

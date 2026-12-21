@@ -4,8 +4,15 @@
    shu ketma-ketlikda ko'rsatiladi va har qadam o'zidan oldingisiga nisbatan foizlanadi. */
 
 const VORONKALAR = {
-  /* kirdi -> sahifa bo'limlari (tartib bilan) -> oxiri -> «Yozish» */
-  ielts: ['kirdi', 'muammo', 'keys', 'hikoya', 'dastur', 'kun', 'narx', 'kimga', 'savol', 'oxiri', 'yozdi']
+  /* kirdi -> sahifa bo'limlari (tartib bilan) -> oxiri, keyin harakatlar:
+     test sahifasini ochdi -> testni boshladi -> tugatdi -> Telegramga yozishni bosdi */
+  ielts: ['kirdi', 'muammo', 'keys', 'hikoya', 'dastur', 'kun', 'narx', 'kimga', 'savol', 'oxiri', 'testga', 'boshladi', 'tugatdi', 'yozdi']
+};
+
+/* Harakat qadamlari sahifa bo'limlaridan keyin keladi, lekin odam ularga bo'limlarni o'qimasdan ham
+   o'tishi mumkin (birinchi ekrandagi tugma). Shuning uchun har biri o'z asosiga nisbatan foizlanadi. */
+const HARAKAT = {
+  ielts: { testga: 'kirdi', boshladi: 'testga', tugatdi: 'boshladi', yozdi: 'tugatdi' }
 };
 
 const QADAM_NOMI = {
@@ -19,12 +26,18 @@ const QADAM_NOMI = {
   kimga: '«Kimlar uchun»',
   savol: '«Savollar»',
   oxiri: 'Oxirigacha yetdi',
-  yozdi: "«Yozish» tugmasini bosdi"
+  testga: 'Test sahifasini ochdi',
+  boshladi: 'Testni boshladi',
+  tugatdi: 'Testni tugatdi',
+  yozdi: 'Telegramga yozishni bosdi'
 };
 
-/* «Yozish» qaysi tugmadan bosildi */
+/* Qaysi tugmadan: testga — sahifadagi qaysi tugmadan testga o'tdi; yozdi — Telegramga qayerdan yozdi */
 const TUGMALAR = {
-  ielts: { yuqori: 'yuqoridagi', oxiri: 'oxiridagi', panel: 'pastki paneldagi' }
+  ielts: {
+    testga: { yuqori: 'yuqoridagi', keys: '«Bitta xato» bo\'limidagi', oxiri: 'oxiridagi', panel: 'pastki paneldagi' },
+    yozdi: { natija: 'test natijasidan', savol: '«Savollar»dagi havoladan' }
+  }
 };
 
 /* Savollar bo'limi: tartibi sahifadagi <details> tartibi bilan bir xil bo'lsin */
@@ -49,4 +62,4 @@ function joyQiymat(nom, saqlangan) {
 /* Post belgisi: kanal havolasidagi ?tg=p1 -> «p1». Faqat kichik lotin harf, raqam, - va _ */
 const TEG_RE = /^[a-z0-9_-]{1,16}$/;
 
-module.exports = { VORONKALAR, QADAM_NOMI, TUGMALAR, SAVOLLAR, JOY_ASL, joyQiymat, TEG_RE };
+module.exports = { VORONKALAR, HARAKAT, QADAM_NOMI, TUGMALAR, SAVOLLAR, JOY_ASL, joyQiymat, TEG_RE };

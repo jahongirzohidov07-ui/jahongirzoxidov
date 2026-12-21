@@ -5,13 +5,15 @@
                        voronka: { ielts: { qadamlar, nomlar, jami, manba, bugun, post, joy, tugma, tugmalar, savol, savollar } } }
    POST /api/stats {joy: 'ielts', jami: 10, bosh: 6} -> taklif sahifasidagi bo'sh joylarni saqlaydi
    GET /api/stats?chuq=hammasi     -> har insho bo'yicha o'qish chuqurligi xulosasi
-   GET /api/stats?chuq=14[&ver=..] -> bitta insho, har bo'lak: yetdi / o'qidi / to'xtadi */
+   GET /api/stats?chuq=14[&ver=..] -> bitta insho, har bo'lak: yetdi / o'qidi / to'xtadi
+   GET /api/stats?itest=royxat      -> bepul grammatika testining oxirgi 200 natijasi va savollar (javoblari bilan) */
 
 const { configured, redis, pipeline, hashToObj } = require('./_lib/redis');
 const { today, send, checkPin, readJson } = require('./_lib/util');
 const { NOMLAR } = require('./_lib/manba');
 const { insholar, birInsho, yigindi } = require('./_lib/chuqur');
-const { VORONKALAR, QADAM_NOMI, TUGMALAR, SAVOLLAR, JOY_ASL, joyQiymat } = require('./_lib/voronka');
+const { VORONKALAR, HARAKAT, QADAM_NOMI, TUGMALAR, SAVOLLAR, JOY_ASL, joyQiymat } = require('./_lib/voronka');
+const itest = require('./_lib/itest');
 
 /* Oxirgi 30 kun (Toshkent vaqti), bugun ham kiradi */
 function kunlar() {
@@ -94,6 +96,21 @@ module.exports = async (req, res) => {
   }
 
   const q = req.query || {};
+  /* Test natijalari: odam Telegramda kodni yuborganda shu yerdan topiladi */
+  if (q.itest !== undefined) {
+    try {
+      const kodlar = (await redis('LRANGE', 'itest:royxat', 0, 199)) || [];
+      const r = kodlar.length ? await pipeline(kodlar.map(k => ['GET', 'itest:' + k])) : [];
+      const natijalar = [];
+      r.forEach(x => { try { if (x) natijalar.push(JSON.parse(x)); } catch (e) { /* buzuq yozuv */ } });
+      return send(res, 200, {
+        ver: itest.VER, natijalar, qismlar: itest.QISMLAR, mavzular: itest.MAVZULAR, darajalar: itest.DARAJALAR, sabablar: itest.SABABLAR,
+        savollar: itest.SAVOLLAR.map(s => ({ id: s.id, qism: s.qism, mavzu: s.mavzu, gap: s.gap, variantlar: s.variantlar, togri: s.togri }))
+      });
+    } catch (e) {
+      return send(res, 500, { error: 'redis' });
+    }
+  }
   if (q.chuq !== undefined) {
     try {
       const folio = String(q.chuq);
@@ -126,7 +143,7 @@ module.exports = async (req, res) => {
     vnomlar.forEach((n, i) => {
       const k = vBosh + i * VQ;
       voronka[n] = {
-        qadamlar: VORONKALAR[n], nomlar: QADAM_NOMI,
+        qadamlar: VORONKALAR[n], nomlar: QADAM_NOMI, harakat: HARAKAT[n] || {},
         jami: hashToObj(r[k]), manba: hashToObj(r[k + 1]), bugun: hashToObj(r[k + 2]), post: hashToObj(r[k + 3]),
         joy: Object.prototype.hasOwnProperty.call(JOY_ASL, n) ? joyQiymat(n, hashToObj(r[k + 4])) : null,
         tugma: hashToObj(r[k + 5]), tugmalar: TUGMALAR[n] || {},
