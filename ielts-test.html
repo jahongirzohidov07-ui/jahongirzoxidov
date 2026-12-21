@@ -121,6 +121,12 @@ section{padding:30px 0 0}
 .xatolar .no{color:var(--no);font-weight:700;text-decoration:line-through;text-decoration-thickness:2px}
 .xatolar .ok{color:var(--ok);font-weight:700}
 .xatolar .iz{margin:0;font-size:15px;color:var(--ink)}
+/* Javob va izoh bosilganda ochiladi: avval o'zi tuzatib ko'rsin */
+.xatolar .ochiladi{display:none}.xatolar .card.ochiq .ochiladi{display:block}.xatolar .card.ochiq .och{display:none}
+.xatolar .card:not(.ochiq) .g u.x{border-bottom-color:var(--rule);background:none}
+.xatolar .och{margin-top:2px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--indigo);background:transparent;color:var(--indigo);font:600 14px Inter,sans-serif;cursor:pointer}
+.xat-iz{font:500 15px/1.5 Inter,sans-serif;color:var(--soft)}
+.sabab .sabab-iz{display:block;margin-top:10px;font:500 13.5px/1.45 Inter,sans-serif;color:var(--soft)}
 .xatolar .mt{display:block;font:700 11.5px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
 .hammasi{padding:14px 16px;border-radius:12px;background:var(--okbg);border:1px solid #B9D3C0;font:500 15.5px Inter,sans-serif}
 .eslatma{margin-top:22px;font:500 14px/1.5 Inter,sans-serif;color:var(--soft)}
@@ -133,13 +139,13 @@ section{padding:30px 0 0}
 
   <!-- Kirish -->
   <section id="kirish">
-    <p class="eyebrow">Grammatika · 21 savol · ~10 daqiqa</p>
+    <p class="eyebrow">Grammatika · 21 savol · 10 daqiqa</p>
     <h1>Xatolaringiz qaysi sababdan?</h1>
     <p class="lead">Test uch qismdan iborat. Har qism xatoning bitta sababini tekshiradi. Oxirida taxminiy darajangizni, sizni qaysi sabab ushlab turganini va har bir xatoning izohini ko'rasiz.</p>
     <ol class="uch">
-      <li data-n="1"><b>Formula</b>Tuzilmani to'g'ri yasay olasizmi.</li>
-      <li data-n="2"><b>Qayerda ishlatish</b>Qaysi vaziyatda qaysi shakl kerakligini ajrata olasizmi.</li>
-      <li data-n="3"><b>Qo'llash</b>Uzun gap ichida xatoni ko'ra olasizmi.</li>
+      <li data-n="1"><b>Formula</b>Tuzilmani to'g'ri yasay olasizmi?</li>
+      <li data-n="2"><b>Qayerda ishlatish</b>Qaysi vaziyatda qaysi shakl kerakligini ajrata olasizmi?</li>
+      <li data-n="3"><b>Qo'llash</b>Uzun gap ichida xatoni ko'ra olasizmi?</li>
     </ol>
     <button class="btn" id="boshla" type="button" disabled>Yuklanmoqda…</button>
     <span class="sub">Ism va telefon so'ralmaydi. Natija shu sahifada darhol chiqadi.</span>
@@ -162,7 +168,7 @@ section{padding:30px 0 0}
     <p class="eyebrow">Natijangiz</p>
     <div class="ball"><b id="nBall"></b><span id="nMax"></span></div>
     <div class="daraja"><p>Taxminiy grammatika darajasi: <b id="nDaraja"></b></p><p id="nDarajaIzoh"></p></div>
-    <div class="sabab"><small>Sizni ushlab turgan sabab</small><h2 id="nSabab"></h2><p id="nSababMatn"></p><span class="dori" id="nKerak"></span></div>
+    <div class="sabab"><small>Grammatikada sizni ushlab turgan sabab</small><h2 id="nSabab"></h2><p id="nSababMatn"></p><span class="dori" id="nKerak"></span><span class="sabab-iz" id="nSababIz"></span></div>
     <div class="qb" id="nQismlar"></div>
 
     <div class="keyin">
@@ -184,6 +190,7 @@ section{padding:30px 0 0}
 
     <section>
       <h2>Xatolaringiz</h2>
+      <p class="xat-iz">Avval har bir xatoni o'zingiz tuzatib ko'ring, keyin javobni oching.</p>
       <div class="xatolar" id="nXatolar"></div>
     </section>
 
@@ -195,7 +202,7 @@ section{padding:30px 0 0}
       </a>
       <span class="sub" data-kod>Xabar tayyor holda ochiladi, faqat yuborasiz.</span>
     </div>
-    <p class="eslatma">Bu IELTS bali emas. Test faqat grammatikani o'lchaydi, IELTS balini esa lug'at, Reading, Listening, Writing va Speaking birga belgilaydi.</p>
+    <p class="eslatma">Bu IELTS bali emas. Test faqat grammatikani o'lchaydi, IELTS balini esa Listening, Reading, Writing va Speaking birga belgilaydi.</p>
   </section>
 </main>
 
@@ -357,12 +364,14 @@ section{padding:30px 0 0}
     $('nSabab').textContent = n.sabab.nom;
     $('nSababMatn').textContent = n.sabab.matn;
     $('nKerak').textContent = n.sabab.kerak;
+    $('nSababIz').textContent = n.sabab.izoh || '';
     /* Keyingi qadam matni sababga bog'lanadi: odam o'z natijasi haqida yozadi */
     var keyin;
     if (n.daraja.id === 'a2') keyin = "Natijani menga Telegramda yuboring. Dastur hozircha B1 dan boshlanadi, lekin qayerdan boshlash kerakligini aytaman.";
-    else if (n.sabab.ids.length === 1) keyin = "Natijani menga Telegramda yuboring. «" + n.sabab.nom + "» sababini qanday yopish va reja qanday bo'lishini xatolaringizga qarab aytaman. Qaror keyin.";
-    else if (n.sabab.ids.length > 1) keyin = "Natijani menga Telegramda yuboring. Bu sabablarni qaysi tartibda yopish va reja qanday bo'lishini xatolaringizga qarab aytaman. Qaror keyin.";
-    else keyin = "Natijani menga Telegramda yuboring. Grammatikadan tashqari sizni nima ushlab turganini qanday aniqlash va reja qanday bo'lishini aytaman. Qaror keyin.";
+    /* Sahifa «nima»ni aytdi; «qaysi mavzudan boshlash»ni test ko'rsatmaydi — shu sababli yoziladi */
+    else if (n.sabab.ids.length === 1) keyin = "Natijani menga Telegramda yuboring. Xatolaringizni o'zim ko'rib chiqib, «" + n.sabab.nom + "»ni qaysi mavzudan boshlab yopishni yozaman — test buni ko'rsatmaydi. Qaror keyin.";
+    else if (n.sabab.ids.length > 1) keyin = "Natijani menga Telegramda yuboring. Xatolaringizni o'zim ko'rib chiqib, qaysi sababdan va qaysi mavzudan boshlashni yozaman — test buni ko'rsatmaydi. Qaror keyin.";
+    else keyin = "Natijani menga Telegramda yuboring. Xatolaringizni o'zim ko'rib chiqib, qaysi mavzudan boshlashni yozaman — test buni ko'rsatmaydi. Qaror keyin.";
     $('nKeyin').textContent = keyin;
     $('nQismlar').innerHTML = bank.qismlar.map(function (q) {
       var x = n.ball.qism[q.id], past = n.sabab.ids.indexOf(q.id) >= 0;
@@ -386,12 +395,17 @@ section{padding:30px 0 0}
       if (s.qism === 'qollash') {
         var c = 0;
         g = esc(s.gap).replace(/\[([^\]]+)\]/g, function (_, w) { var cls = c === t ? ' class="x"' : ''; c++; return '<u' + cls + '>' + w + '</u>'; });
+        /* xato qism faqat javob ochilganda ajralib ko'rinadi (CSS: .card.ochiq) */
       } else g = esc(s.gap.replace(/^[A-Za-z0-9 ,]{3,32}: /, '')).replace(/___/g, '___');
       var sizniki = j < 0 ? 'javob berilmagan' : '<span class="no">' + esc(s.variantlar[j]) + '</span>';
       var togrisi = s.qism === 'qollash' ? 'Xato qism: <span class="ok">' + esc(s.variantlar[t]) + '</span>' : "To'g'risi: <span class=\"ok\">" + esc(s.variantlar[t]) + '</span>';
       return '<div class="card"><span class="mt">' + esc(q.q.nom) + ' · ' + esc(mavzu[s.mavzu].nom) + '</span><p class="g">' + g + '</p>' +
-        '<p class="j"><span>Siz: ' + sizniki + '</span><span>' + togrisi + '</span></p><p class="iz">' + esc(n.javob[x.k].izoh) + '</p></div>';
+        '<p class="j"><span>Siz: ' + sizniki + '</span></p><button type="button" class="och">To\'g\'risi va izohi</button>' +
+        '<div class="ochiladi"><p class="j"><span>' + togrisi + '</span></p><p class="iz">' + esc(n.javob[x.k].izoh) + '</p></div></div>';
     }).join('') : '<div class="hammasi">Hamma javob to\'g\'ri.</div>';
+    Array.prototype.forEach.call(document.querySelectorAll('#nXatolar .och'), function (b) {
+      b.addEventListener('click', function () { b.parentNode.classList.add('ochiq'); });
+    });
     /* Telegram: tayyor xabar */
     var href = TG + '?text=' + encodeURIComponent(tgMatn());
     Array.prototype.forEach.call(document.querySelectorAll('a.tg'), function (a) { a.href = href; });

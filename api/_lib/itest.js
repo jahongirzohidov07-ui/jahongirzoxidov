@@ -9,22 +9,24 @@
    javoblarni yuboradi, natijani serverdan oladi.
    Savollar o'zgarsa VER ni almashtiring: eski natijalar eski versiya bilan saqlangan. */
 
-const VER = 'g2'; /* g2: har savolda 6 variant (taxmin bilan topish 1/4 dan 1/6 ga tushdi) */
+const VER = 'g3'; /* g2: 6 variant; g3: kengash tekshiruvi — 3-qismdagi ikki ma'noli gaplar, mavzu darajalari, sabab qoidasi */
 
 const QISMLAR = [
   { id: 'formula', nom: 'Formula', vazifa: "To'g'ri shaklni tanlang", izoh: "Qaysi zamon yoki tuzilma kerakligi aytilgan. Uni to'g'ri yasash kerak." },
   { id: 'joy', nom: 'Qayerda ishlatish', vazifa: 'Gapga mos variantni tanlang', izoh: "Endi ma'no muhim: gapdagi vaziyatga qaysi shakl to'g'ri kelishini tanlang." },
-  { id: 'qollash', nom: "Qo'llash", vazifa: 'Gapdagi xatoni toping', izoh: "Har gapda bitta xato bor. Tagiga chizilgan qismlardan xatosini tanlang." }
+  { id: 'qollash', nom: "Qo'llash", vazifa: 'Gapdagi xatoni toping', izoh: "Har gapda bitta xato bor. Tagiga chizilgan qismlardan xato bo'lganini tanlang." }
 ];
 
+/* daraja — xaritada ko'rinadigan CEFR yorlig'i; guruh — taxminiy darajani hisoblash uchun:
+   asos (3 mavzu, 9 savol), orta (3 mavzu, 9 savol), yuqori (1 mavzu, 3 savol) */
 const MAVZULAR = [
-  { id: 'ps', nom: 'Present Simple', daraja: 'B1' },
-  { id: 'pp', nom: 'Past Simple va Present Perfect', daraja: 'B1' },
-  { id: 'art', nom: 'Artikllar', daraja: 'B1' },
-  { id: 'pas', nom: 'Passive', daraja: 'B2' },
-  { id: 'kon', nom: 'Shart gaplar', daraja: 'B2' },
-  { id: 'rel', nom: 'Relative clauses', daraja: 'B2' },
-  { id: 'mur', nom: 'Murakkab tuzilmalar', daraja: 'C1' }
+  { id: 'ps', nom: 'Present Simple', daraja: 'A2', guruh: 'asos' },
+  { id: 'pp', nom: 'Past Simple va Present Perfect', daraja: 'A2–B1', guruh: 'asos' },
+  { id: 'art', nom: 'Artikllar', daraja: 'A2–B1', guruh: 'asos' },
+  { id: 'pas', nom: 'Passive', daraja: 'B1', guruh: 'orta' },
+  { id: 'kon', nom: 'Shart gaplar', daraja: 'B1–B2', guruh: 'orta' },
+  { id: 'rel', nom: 'Relative clauses', daraja: 'B1–B2', guruh: 'orta' },
+  { id: 'mur', nom: 'Murakkab tuzilmalar', daraja: 'C1', guruh: 'yuqori' }
 ];
 
 /* qollash savollarida gap [qavs] bilan belgilangan 6 bo'lakdan iborat; variantlar = shu bo'laklar */
@@ -36,16 +38,16 @@ const SAVOLLAR = [
   { id: 'f2', qism: 'formula', mavzu: 'pp', gap: 'Present Perfect: She ___ (already / send) the report.',
     variantlar: ['has already sent', 'has already send', 'have already sent', 'has already sended', 'had already sent', 'is already sent'], togri: 0,
     izoh: "Present Perfect: has/have + fe'lning 3-shakli. She bilan has; send → sent." },
-  { id: 'f3', qism: 'formula', mavzu: 'art', gap: 'I waited for ___ hour and read ___ useful article. (— = artiklsiz)',
+  { id: 'f3', qism: 'formula', mavzu: 'art', gap: 'Artikllar: I waited for ___ hour and read ___ useful article. (— = artiklsiz)',
     variantlar: ['a … an', 'an … an', 'a … a', 'the … an', 'an … a', '— … a'], togri: 4,
-    izoh: "a/an harfga emas, tovushga qarab tanlanadi: hour unli tovush bilan boshlanadi (h o'qilmaydi) → an; useful «yu» tovushi bilan → a." },
+    izoh: "a/an harfga emas, tovushga qarab tanlanadi: hour unli tovush bilan boshlanadi (h o'qilmaydi) → an; useful «yu» deb o'qiladi, ya'ni undosh /j/ tovushi bilan boshlanadi → a." },
   { id: 'f4', qism: 'formula', mavzu: 'pas', gap: 'Passive, Present Perfect: The results ___ (not / publish) yet.',
     variantlar: ["haven't published", "haven't been published", "hasn't been published", "weren't been published", "haven't being published", "haven't been publish"], togri: 1,
     izoh: "Passive Present Perfect: have/has + been + 3-shakl. The results ko'plik, shuning uchun haven't." },
   { id: 'f5', qism: 'formula', mavzu: 'kon', gap: "3rd conditional: If they ___ (leave) earlier, they wouldn't have missed the train.",
     variantlar: ['left', 'would leave', 'have left', 'had leave', 'would have left', 'had left'], togri: 5,
     izoh: "3rd conditional: If + had + 3-shakl, … would have + 3-shakl. If qismida would ishlatilmaydi." },
-  { id: 'f6', qism: 'formula', mavzu: 'rel', gap: 'The man ___ car was stolen called the police.',
+  { id: 'f6', qism: 'formula', mavzu: 'rel', gap: 'Relative clause: The man ___ car was stolen called the police.',
     variantlar: ['who', 'which', 'whose', 'whom', "who's", 'that'], togri: 2,
     izoh: "Egalik (kimning mashinasi) bildirilsa → whose. Who's — who is ning qisqasi." },
   { id: 'f7', qism: 'formula', mavzu: 'mur', gap: 'Inversion: Not only ___ the exam, but she also won a scholarship.',
@@ -73,23 +75,23 @@ const SAVOLLAR = [
     izoh: "Vergul bilan ajratilgan qo'shimcha ma'lumotda that ishlatilmaydi. Odam haqida, ega vazifasida → who." },
   { id: 'j7', qism: 'joy', mavzu: 'mur', gap: 'If I had taken that job, I ___ in London now.',
     variantlar: ['would have lived', 'would be living', 'will be living', 'had lived', 'am living', 'will live'], togri: 1,
-    izoh: "O'tmishdagi shart (had taken) hozirgi natijaga (now) olib keladi: would + fe'l → would be living." },
+    izoh: "O'tmishdagi shart (had taken), natija esa hozir (now): would + be + -ing → would be living. Would have lived esa o'tmishdagi natijani bildiradi." },
 
   /* ---------- 3-qism: qo'llash ---------- */
-  { id: 'q1', qism: 'qollash', mavzu: 'ps', gap: '[In our school], [every student] [have] [to submit] [an essay] [before the lesson starts].', togri: 2,
-    izoh: "Every student birlik. Ega bilan fe'l orasida boshqa so'zlar bo'lsa ham, fe'l egaga moslashadi: has." },
-  { id: 'q2', qism: 'qollash', mavzu: 'pp', gap: '[Since] [I moved] to Tashkent [three years ago], I [visited] [many] museums [in the city].', togri: 3,
-    izoh: "Since bilan bosh gapda Present Perfect kerak: I have visited." },
-  { id: 'q3', qism: 'qollash', mavzu: 'art', gap: '[The technology] [has made] [our lives] [much] [easier] [in many ways].', togri: 0,
-    izoh: "Umumiy ma'nodagi technology artiklsiz: Technology has made… Writing'da eng ko'p uchraydigan xatolardan biri." },
+  { id: 'q1', qism: 'qollash', mavzu: 'ps', gap: '[In our school], every student [in the final year] [have] [to submit] [an essay] [before the lesson starts].', togri: 2,
+    izoh: "Every student birlik (he/she kabi). Ega bilan fe'l orasida «in the final year» bo'lsa ham, Present Simple'da fe'lga -s qo'shiladi: has." },
+  { id: 'q2', qism: 'qollash', mavzu: 'pp', gap: 'Ever since I moved to Tashkent [three years ago], I [visited] [many] museums [in the city] [with] [my friends].', togri: 1,
+    izoh: "Since (ever since) bilan bosh gapda Present Perfect kerak: I have visited." },
+  { id: 'q3', qism: 'qollash', mavzu: 'art', gap: 'In my opinion, living in [big city] [has] [more advantages] [than disadvantages] [for] [young people].', togri: 0,
+    izoh: "City sanaladigan ot, birlikda artiklsiz kelmaydi: living in a big city (yoki big cities)." },
   { id: 'q4', qism: 'qollash', mavzu: 'pas', gap: '[Over the last decade], [a large number of] new jobs [in] [the IT sector] [have created] [in Tashkent].', togri: 4,
     izoh: "Ish o'rinlari o'zi yaratmaydi, yaratiladi: have been created." },
   { id: 'q5', qism: 'qollash', mavzu: 'kon', gap: '[Fewer] people [would drive] [to work] [if] [the government] [would invest] more in public transport.', togri: 5,
     izoh: "If qismida would ishlatilmaydi: …if the government invested more in public transport." },
-  { id: 'q6', qism: 'qollash', mavzu: 'rel', gap: 'Research shows that [students] [who they study] abroad [often] [become] [more independent] than [their peers].', togri: 1,
-    izoh: "Who o'zi ega vazifasini bajaradi, yana they qo'yilmaydi: students who study abroad." },
-  { id: 'q7', qism: 'qollash', mavzu: 'mur', gap: '[Since 2015], [the number of] [international students] [in the UK] [have increased] [significantly].', togri: 4,
-    izoh: "The number of … birlik (son bitta): has increased. A number of … esa ko'plik. Task 1'da tez-tez uchraydi." }
+  { id: 'q6', qism: 'qollash', mavzu: 'rel', gap: '[Last year] [our school] hired [a new teacher], [that] [had worked] [in London] for ten years.', togri: 3,
+    izoh: "Vergul bilan ajratilgan qo'shimcha ma'lumotda that ishlatilmaydi. Odam haqida → who: …a new teacher, who had worked in London." },
+  { id: 'q7', qism: 'qollash', mavzu: 'mur', gap: '[On the school trip], not only [the students enjoyed] [the views], but they [also] [learned] [a lot].', togri: 1,
+    izoh: "Not only'dan keyin so'roq gap tartibi (inversiya) kerak: not only did the students enjoy the views." }
 ];
 
 /* qollash savoli: [bo'lak]lar -> variantlar */
@@ -103,20 +105,24 @@ SAVOLLAR.forEach(s => { if (s.qism === 'qollash') s.variantlar = bolaklar(s.gap)
 const SABABLAR = {
   formula: { nom: 'Formula', matn: "Ba'zi tuzilmalarni qanday yasashni aniq bilmaysiz. Bu eng tez tuzaladigan sabab.", kerak: "Kerak: qoidaning o'zi va unga mashq." },
   joy: { nom: 'Qayerda ishlatish', matn: "Shakllarni yasay olasiz, lekin qaysi vaziyatda qaysi biri kerakligini adashtirasiz.", kerak: 'Kerak: qoida qayerda ishlashini ajratadigan misollar.' },
-  qollash: { nom: "Qo'llash", matn: "Qoidani alohida gapda bilasiz, lekin uzun gap ichida xatoni ko'rmay qolasiz. IELTS Writing va Speaking balining to'rtdan biri grammatika aniqligiga qo'yiladi.", kerak: "Kerak: qoida o'ylamasdan ishlaguncha takroriy mashq." }
+  qollash: { nom: "Qo'llash", matn: "Formula va qayerda ishlatish savollarida xato kamroq, lekin uzun gap ichidagi xatoni ko'rmay qolasiz. IELTS Writing va Speaking balining to'rtdan biri grammatikaga (Grammatical Range and Accuracy) qo'yiladi.", kerak: "Kerak: qoida o'ylamasdan ishlaguncha takroriy mashq." }
 };
 /* Ikki yoki uchala qism teng bo'lsa: alohida matn (birining «bilmaysiz»i ikkinchisining «bilasiz»iga zid chiqmasin) */
 const JUFT = {
   'formula+joy': { matn: "Ba'zi tuzilmalarni yasashda ham, qaysi vaziyatda ishlatishda ham adashasiz.", kerak: 'Kerak: avval qoida, keyin uni qayerda ishlatishni ajratadigan misollar.' },
   'formula+qollash': { matn: "Ba'zi tuzilmalarni yasashni aniq bilmaysiz, bilganlaringizni esa uzun gap ichida qo'llamay qolasiz.", kerak: "Kerak: qoida va u o'ylamasdan ishlaguncha takroriy mashq." },
   'joy+qollash': { matn: "Shakllarni yasay olasiz, lekin qaysi vaziyatda qaysi biri kerakligini adashtirasiz va uzun gap ichida xatoni ko'rmay qolasiz.", kerak: 'Kerak: qayerda ishlatishni ajratadigan misollar va takroriy mashq.' },
-  'formula+joy+qollash': { matn: "Xatolar uchala qismda bir xil. Demak, muammo bitta sababda emas: mavzularning o'zi hali mustahkam emas.", kerak: 'Kerak: mavzularni formuladan boshlab qayta qurish.' }
+  'formula+joy+qollash': { matn: "Xatolar soni uchala qismda deyarli teng. Demak, muammo bitta sababda emas: mavzularning o'zi hali mustahkam emas.", kerak: 'Kerak: mavzularni formuladan boshlab qayta qurish.' }
 };
+/* Uchala qism bir-biridan 1 balldan ko'p farq qilmasa va xato ko'p bo'lmasa */
+const TAQSIM = { nom: 'Bitta sabab ajralib chiqmadi', matn: "Xatolar uchala qismga deyarli teng taqsimlangan. Ular qaysi mavzularda ekanini quyidagi xaritada ko'rasiz.", kerak: "Qaysi mavzudan boshlashni xatolaringizga qarab aytaman." };
+/* Har natijada: 7 savollik qismdan qat'iy xulosa chiqarmaslik uchun */
+const SABAB_IZOH = "Har qismda 7 ta savol bor: bu aniq tashxis emas, yo'nalish. Aniq rejani xatolaringizga qarab aytaman.";
 const KUCHLI = { nom: "Bitta sabab ajralib chiqmadi", matn: "Uchala qismda ham xato kam. Xatolar qaysi mavzuda ekanini quyidagi xaritada ko'rasiz. Ballingizni ushlab turgan narsa grammatikadan tashqarida ham bo'lishi mumkin: lug'at, Writing tuzilishi yoki Speaking.", kerak: "Buni Writing javobingizdan ko'raman." };
 
 const DARAJALAR = {
   a2: { nom: 'B1 dan past', izoh: "Dastur kamida B1 dan boshlanadi. Hozir avval asosni mustahkamlash kerak. Natijani yuboring: qayerdan boshlash kerakligini aytaman." },
-  b1: { nom: 'B1', izoh: "Dasturga kirish uchun yetadi. IELTS 7.0 taxminan C1 darajaga to'g'ri keladi, ya'ni oldinda B2 va C1 mavzulari bor." },
+  b1: { nom: 'B1', izoh: "Grammatika bo'yicha dastur boshlanadigan darajaga yetadi. IELTS 7.0 taxminan C1 darajaga to'g'ri keladi, ya'ni oldinda B2 va C1 mavzulari bor." },
   b2: { nom: 'B2', izoh: "IELTS 6.0–6.5 odatda shu darajaga to'g'ri keladi. 7.0 uchun C1 darajadagi aniqlik kerak." },
   c1: { nom: 'B2+, C1 ga yaqin', izoh: "Grammatika asosi kuchli. 7.0 ga yetmayotgan bo'lsangiz, sabab ko'pincha grammatikada emas." }
 };
@@ -141,22 +147,22 @@ function baholash(javoblar) {
   const tog = SAVOLLAR.map((s, i) => javoblar[i] === s.togri);
   const qism = {};
   QISMLAR.forEach(q => { qism[q.id] = { t: 0, n: 0 }; });
-  const dar = { B1: 0, B2: 0, C1: 0 };
-  const mavzuDar = {};
-  MAVZULAR.forEach(m => { mavzuDar[m.id] = m.daraja; });
+  const gur = { asos: 0, orta: 0, yuqori: 0 };
+  const mavzuGur = {};
+  MAVZULAR.forEach(m => { mavzuGur[m.id] = m.guruh; });
   SAVOLLAR.forEach((s, i) => {
     qism[s.qism].n++;
-    if (tog[i]) { qism[s.qism].t++; dar[mavzuDar[s.mavzu]]++; }
+    if (tog[i]) { qism[s.qism].t++; gur[mavzuGur[s.mavzu]]++; }
   });
   const jami = tog.filter(Boolean).length;
 
-  /* Daraja: har darajada 9 tadan (C1 da 3 ta) savol; 2/3 qismi to'g'ri bo'lsa, o'sha daraja bor */
-  /* Yuqori daraja uchun pastdagisi ham deyarli to'liq bo'lishi kerak: bitta qismni butunlay
-     yiqitgan odam «C1 ga yaqin» chiqmasin */
+  /* Daraja: asos mavzulari (A2–B1) 9 tadan kamida 7 tasi to'g'ri bo'lsa — B1; o'rta mavzular (B1–B2)
+     ham kamida 7/9 bo'lsa — B2; murakkab tuzilmalar 2/3 va jami kamida 17 bo'lsa — «C1 ga yaqin».
+     Mavzular darajasi CEFR'dan bir pog'ona past bo'lgani uchun chegara 6 emas, 7. */
   let daraja = 'a2';
-  if (dar.B1 >= 6) daraja = 'b1';
-  if (daraja === 'b1' && dar.B1 >= 7 && dar.B2 >= 6) daraja = 'b2';
-  if (daraja === 'b2' && dar.B2 >= 7 && dar.C1 >= 2 && jami >= 17) daraja = 'c1';
+  if (gur.asos >= 7) daraja = 'b1';
+  if (daraja === 'b1' && gur.orta >= 7) daraja = 'b2';
+  if (daraja === 'b2' && gur.yuqori >= 2 && jami >= 17) daraja = 'c1';
 
   /* Sabab: eng kam to'g'ri javob berilgan qism (teng bo'lsa hammasi). Hammasi 6/7 dan yuqori bo'lsa — kuchli */
   const ids = QISMLAR.map(q => q.id);
@@ -164,14 +170,27 @@ function baholash(javoblar) {
   let sabab;
   if (eng >= 6) sabab = { ids: [], nom: KUCHLI.nom, matn: KUCHLI.matn, kerak: KUCHLI.kerak };
   else {
-    const s = ids.filter(id => qism[id].t === eng);
+    /* Bitta sabab faqat eng past qism qolgan ikkalasidan kamida 2 ball past bo'lsa aytiladi:
+       7 savollik qismda 1 ball farq tasodif bo'lishi mumkin */
+    const s = ids.filter(id => qism[id].t <= eng + 1);
     if (s.length === 1) sabab = { ids: s, nom: SABABLAR[s[0]].nom, matn: SABABLAR[s[0]].matn, kerak: SABABLAR[s[0]].kerak };
     else {
       const nomlar = s.map(id => SABABLAR[id].nom);
-      const nom = s.length === 3 ? 'Uchala sabab teng' : nomlar[0] + ' va ' + nomlar[1].toLowerCase();
-      sabab = Object.assign({ ids: s, nom }, JUFT[s.join('+')]);
+      if (s.length === 3 && eng >= 4) sabab = { ids: [], nom: TAQSIM.nom, matn: TAQSIM.matn, kerak: TAQSIM.kerak };
+      else {
+        const nom = s.length === 3 ? 'Uchala sabab teng' : nomlar[0] + ' va ' + nomlar[1].toLowerCase();
+        sabab = Object.assign({ ids: s, nom }, JUFT[s.join('+')]);
+      }
     }
   }
+  /* Qo'llash sababiga dalil: shakl ham, vaziyat ham to'g'ri, lekin uzun gapdagi xato topilmagan mavzular */
+  if (sabab.ids.length === 1 && sabab.ids[0] === 'qollash') {
+    const tog3 = {};
+    SAVOLLAR.forEach((q, i) => { (tog3[q.mavzu] = tog3[q.mavzu] || {})[q.qism] = tog[i]; });
+    const dalil = MAVZULAR.filter(m => tog3[m.id] && tog3[m.id].formula && tog3[m.id].joy && !tog3[m.id].qollash).map(m => m.nom);
+    if (dalil.length) sabab.matn += ' Masalan, ' + dalil.join(', ') + ' mavzularida shaklni ham, vaziyatni ham to\'g\'ri tanladingiz, lekin uzun gapdagi xatoni topmadingiz.';
+  }
+  sabab.izoh = SABAB_IZOH;
   return {
     ver: VER,
     ball: { jami, max: SAVOLLAR.length, qism },
