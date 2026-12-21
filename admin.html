@@ -207,6 +207,8 @@
   .mk-q:focus { border-color: var(--indigo); }
   .mk-link { font-family: 'Inter', sans-serif; font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; }
   .mk-link code { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 6px; }
+  #mkBody { margin-top: 16px; }
+  #mkBody[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -250,6 +252,8 @@
 
     <section id="mkSec">
       <h2>Masterklasslar <small id="mkCount"></small></h2>
+      <button class="btn" id="mkToggle" type="button" aria-expanded="false" aria-controls="mkBody">Ro'yxatni ochish</button>
+      <div id="mkBody" hidden>
       <p class="mk-link">Ro'yxatdan o'tish linki: <code>jahongirzoxidov.uz/masterklass</code> · So'rovnoma (guruhga tashlanadi): <code>jahongirzoxidov.uz/masterklass/sorovnoma</code></p>
       <div class="mk-bar">
         <a class="btn" href="/masterklass" target="_blank" rel="noopener">Ro'yxat sahifasini ochish</a>
@@ -258,6 +262,7 @@
       </div>
       <input class="mk-q" id="mkQidir" type="text" placeholder="Ism, telefon yoki kasb bo'yicha qidirish" autocomplete="off">
       <div id="mkList"><div class="empty">Yuklanmoqda…</div></div>
+      </div>
     </section>
 
     <section>
@@ -537,6 +542,13 @@
   }
   document.getElementById('mkQidir').addEventListener('input', renderMk);
   document.getElementById('mkCsv').addEventListener('click', mkCsv);
+  document.getElementById('mkToggle').addEventListener('click', () => {
+    const body = document.getElementById('mkBody'), btn = document.getElementById('mkToggle');
+    const ochiladi = body.hidden;
+    body.hidden = !ochiladi;
+    btn.setAttribute('aria-expanded', String(ochiladi));
+    btn.textContent = ochiladi ? "Ro'yxatni yopish" : "Ro'yxatni ochish";
+  });
 
   /* ---------- o'qish chuqurligi ---------- */
   let cqOpen = '';
