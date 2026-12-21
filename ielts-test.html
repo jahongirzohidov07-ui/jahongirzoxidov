@@ -61,6 +61,7 @@ section{padding:30px 0 0}
 .gap{margin:22px 0 18px;font:500 21px/1.55 'Literata',serif;color:var(--ink)}
 .gap .tag{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:20px;background:var(--deep);font:600 13px/1.4 Inter,sans-serif;color:var(--indigo)}
 .gap .bosh{display:inline-block;min-width:64px;border-bottom:2px solid var(--indigo);margin:0 2px}
+.gap .ishora{display:block;margin-top:6px;font:500 13.5px/1.4 Inter,sans-serif;color:var(--soft)}
 .gap u{text-decoration:none;border-bottom:2px solid var(--gold);padding:0 1px}
 .gap u sup{font:700 11px Inter,sans-serif;color:var(--gold);margin-left:2px}
 .var{display:grid;gap:10px}
@@ -71,7 +72,7 @@ section{padding:30px 0 0}
 .var button.tanlandi i{background:var(--indigo);border-color:var(--indigo);color:#F5F1E6}
 .nav{display:flex;justify-content:space-between;margin-top:18px}
 /* Past ekranli telefonlarda (iPhone SE va b.) to'rt variant bir ekranga sig'sin */
-@media (max-height:700px){.top{padding-top:12px}.qism{margin-top:14px;padding:9px 12px}.gap{margin:14px 0 12px;font-size:19px}.var{gap:8px}.var button{min-height:46px;padding:9px 14px;font-size:16px}}
+@media (max-height:700px){.top{padding-top:12px}body.testda .top{display:none}body.testda #test{padding-top:16px}.qism{margin-top:12px;padding:8px 12px}.gap{margin:12px 0 10px;font-size:19px}.var{gap:7px}.var button{min-height:42px;padding:7px 12px;font-size:15.5px}.var button i{width:24px;height:24px;font-size:12px;line-height:21px}.nav{margin-top:8px}}
 .nav button{background:none;border:0;padding:10px 0;font:600 14.5px Inter,sans-serif;color:var(--soft);cursor:pointer}
 .nav button[disabled]{visibility:hidden}
 
@@ -263,8 +264,8 @@ section{padding:30px 0 0}
   }
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function korsat(id) { ['kirish', 'test', 'kutish', 'natija'].forEach(function (k) { $(k).hidden = k !== id; }); window.scrollTo(0, 0); }
-  var HARF = ['A', 'B', 'C', 'D', 'E'];
+  function korsat(id) { ['kirish', 'test', 'kutish', 'natija'].forEach(function (k) { $(k).hidden = k !== id; }); document.body.classList.toggle('testda', id === 'test'); window.scrollTo(0, 0); }
+  var HARF = ['A', 'B', 'C', 'D', 'E', 'F'];
 
   /* Holat sessiyada saqlanadi: sahifa yangilansa yoki Telegramdan qaytilsa, test yo'qolmaydi */
   var KALIT = 'jz_itest';
@@ -282,7 +283,9 @@ section{padding:30px 0 0}
     }
     var m = /^([A-Za-z0-9 ,]{3,32}): (.*)$/.exec(s.gap), tag = '', g = s.gap;
     if (m) { tag = '<span class="tag">' + esc(m[1]) + '</span><br>'; g = m[2]; }
-    return tag + esc(g).replace(/___/g, '<span class="bosh">&nbsp;</span>');
+    var ishora = '';
+    g = g.replace(/ \(— = artiklsiz\)$/, function () { ishora = '<small class="ishora">«—» — artiklsiz</small>'; return ''; });
+    return tag + esc(g).replace(/___/g, '<span class="bosh">&nbsp;</span>') + ishora;
   }
   function qismOf(id) { for (var i = 0; i < bank.qismlar.length; i++) if (bank.qismlar[i].id === id) return { q: bank.qismlar[i], n: i + 1 }; }
   function chiz() {
