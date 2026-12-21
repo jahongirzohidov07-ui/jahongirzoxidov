@@ -124,7 +124,6 @@ section{padding:30px 0 0}
 .xatolar .mt{display:block;font:700 11.5px/1.2 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
 .hammasi{padding:14px 16px;border-radius:12px;background:var(--okbg);border:1px solid #B9D3C0;font:500 15.5px Inter,sans-serif}
 .eslatma{margin-top:22px;font:500 14px/1.5 Inter,sans-serif;color:var(--soft)}
-.oxir{margin-top:8px;font:600 14.5px Inter,sans-serif}
 .kutish{padding:60px 0;text-align:center;font:600 16px Inter,sans-serif;color:var(--soft)}
 </style>
 </head>
@@ -136,7 +135,7 @@ section{padding:30px 0 0}
   <section id="kirish">
     <p class="eyebrow">Grammatika · 21 savol · ~10 daqiqa</p>
     <h1>Xatolaringiz qaysi sababdan?</h1>
-    <p class="lead">Test uch qismdan iborat. Har qism xatoning bitta sababini tekshiradi. Oxirida taxminiy darajangizni va sizni qaysi sabab ushlab turganini ko'rasiz.</p>
+    <p class="lead">Test uch qismdan iborat. Har qism xatoning bitta sababini tekshiradi. Oxirida taxminiy darajangizni, sizni qaysi sabab ushlab turganini va har bir xatoning izohini ko'rasiz.</p>
     <ol class="uch">
       <li data-n="1"><b>Formula</b>Tuzilmani to'g'ri yasay olasizmi.</li>
       <li data-n="2"><b>Qayerda ishlatish</b>Qaysi vaziyatda qaysi shakl kerakligini ajrata olasizmi.</li>
@@ -197,7 +196,6 @@ section{padding:30px 0 0}
       <span class="sub" data-kod>Xabar tayyor holda ochiladi, faqat yuborasiz.</span>
     </div>
     <p class="eslatma">Bu IELTS bali emas. Test faqat grammatikani o'lchaydi, IELTS balini esa lug'at, Reading, Listening, Writing va Speaking birga belgilaydi.</p>
-    <p class="oxir"><a href="/ielts">← Dastur haqida</a></p>
   </section>
 </main>
 
@@ -243,7 +241,7 @@ section{padding:30px 0 0}
     return m;
   })();
   /* Qaysi tugmadan kelgani: /ielts dagi tugmalar ?b=yuqori|oxiri|panel bilan ochadi */
-  var TUGMA = /^(yuqori|keys|oxiri|panel)$/.test(URLQ.get('b') || '') ? URLQ.get('b') : '';
+  var TUGMA = /^(yuqori|keys|kimga|oxiri|panel)$/.test(URLQ.get('b') || '') ? URLQ.get('b') : '';
   if (URLQ.has('b') || URLQ.has('tg') || URLQ.has('ig') || URLQ.has('utm_source')) {
     ['b', 'tg', 'ig', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) { URLQ.delete(k); });
     var qs = URLQ.toString();
@@ -359,7 +357,13 @@ section{padding:30px 0 0}
     $('nSabab').textContent = n.sabab.nom;
     $('nSababMatn').textContent = n.sabab.matn;
     $('nKerak').textContent = n.sabab.kerak;
-    if (n.daraja.id === 'a2') $('nKeyin').textContent = "Natijani menga Telegramda yuboring. Dastur hozircha B1 dan boshlanadi, lekin qayerdan boshlash kerakligini aytaman.";
+    /* Keyingi qadam matni sababga bog'lanadi: odam o'z natijasi haqida yozadi */
+    var keyin;
+    if (n.daraja.id === 'a2') keyin = "Natijani menga Telegramda yuboring. Dastur hozircha B1 dan boshlanadi, lekin qayerdan boshlash kerakligini aytaman.";
+    else if (n.sabab.ids.length === 1) keyin = "Natijani menga Telegramda yuboring. «" + n.sabab.nom + "» sababini qanday yopish va reja qanday bo'lishini xatolaringizga qarab aytaman. Qaror keyin.";
+    else if (n.sabab.ids.length > 1) keyin = "Natijani menga Telegramda yuboring. Bu sabablarni qaysi tartibda yopish va reja qanday bo'lishini xatolaringizga qarab aytaman. Qaror keyin.";
+    else keyin = "Natijani menga Telegramda yuboring. Grammatikadan tashqari sizni nima ushlab turganini qanday aniqlash va reja qanday bo'lishini aytaman. Qaror keyin.";
+    $('nKeyin').textContent = keyin;
     $('nQismlar').innerHTML = bank.qismlar.map(function (q) {
       var x = n.ball.qism[q.id], past = n.sabab.ids.indexOf(q.id) >= 0;
       return '<div' + (past ? ' class="past"' : '') + '><span>' + esc(q.nom) + '</span><span class="yol"><i style="width:' + (x.t / x.n * 100).toFixed(0) + '%"></i></span><em>' + x.t + '/' + x.n + '</em></div>';
