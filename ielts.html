@@ -38,13 +38,15 @@ section{padding:44px 0 0}
 .quote-izoh{font:500 13px/1.4 Inter,sans-serif;color:var(--soft);margin:0 0 16px}
 /* Bo'sh joylar soni serverdan kelguncha (ko'pi bilan 1,5 soniya) eski son ko'rinmaydi */
 .js .jw{visibility:hidden}.js.joy-ok .jw{visibility:visible}
-.joy{display:inline-flex;align-items:center;gap:10px;margin:8px 0 22px;padding:9px 14px 9px 12px;border:1px solid var(--rule);border-radius:99px;background:var(--surface);font:600 14px Inter,sans-serif}
-.dots{display:flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--indigo)}.dots i.b{background:transparent;border:1.5px solid var(--indigo)}
+/* Bo'sh joylar tugma ostida: yashil = bo'sh o'rin (sahifadagi ✓ bilan bir rang), kulrang kontur = band */
+.joy{display:flex;align-items:center;gap:10px;margin:16px 0 0;font:600 14.5px/1.3 Inter,sans-serif;color:var(--ok)}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--ok)}.dots i.band{background:transparent;border:1.5px solid #B4AB9A}
+[data-joy="bar"]{color:var(--ok)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:14px 24px;border-radius:14px;background:var(--indigo);color:#F5F1E6;font:700 16px/1.2 Inter,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 6px 18px rgba(59,74,107,.25)}
 .btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(59,74,107,.3)}
 .btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
 .btn svg{width:20px;height:20px;flex:none}
-.sub{display:block;margin-top:10px;font:500 13.5px Inter,sans-serif;color:var(--soft)}
+.sub{display:block;margin-top:6px;font:500 13.5px Inter,sans-serif;color:var(--soft)}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:20px}
 /* Guruh darsi (qizil) va shaxsiy dastur (yashil): taqqoslash bir qarashda ko'rinsin */
 .vs{display:grid;gap:14px;margin-top:12px}
@@ -133,15 +135,15 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     <span class="eyebrow">Personalized teaching</span>
     <h1>Dastur sizning xatolaringizdan tuziladi</h1>
     <p class="lead">Guruh yo'q. Tayyor kitobning navbatdagi sahifasi yo'q. IELTS 7.0 va undan yuqori ball uchun har kuni faqat sizga tayyorlanadigan vazifa va har kuni keladigan feedback.</p>
-    <div class="joy jw" data-joy="hero" aria-label="10 ta o'rindan 8 tasi bo'sh">
-      <span class="dots" data-joy="dots" aria-hidden="true"><i></i><i></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="b"></i></span>
-      <span data-joy="hero-matn">10 ta o'rindan 8 tasi bo'sh</span>
-    </div>
     <div>
       <a class="btn cta" href="https://t.me/JahongirZokhidov?text=IELTS" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 12.7l-4.8-1.5c-1-.3-1-1 .2-1.5L20.5 2.9c.9-.3 1.7.2 1.4 1.4z"/></svg>
         Telegramda "IELTS" deb yozish
       </a>
+      <div class="joy jw" data-joy="hero" aria-label="8 ta joy bo'sh (10 tadan)">
+        <span class="dots" data-joy="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="band"></i><i class="band"></i></span>
+        <span data-joy="hero-matn">8 ta joy bo'sh (10 tadan)</span>
+      </div>
       <span class="sub">Birinchi qadam daraja testi. Natijasini ko'rib, keyin qaror qilasiz.</span>
     </div>
   </section>
@@ -351,11 +353,11 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     var jami = j.jami, bosh = j.bosh, band = jami - bosh;
     function el(k) { return document.querySelector('[data-joy="' + k + '"]'); }
     function yoz(k, t) { var e = el(k); if (e) e.textContent = t; }
-    var hero = bosh > 0 ? jami + " ta o'rindan " + bosh + " tasi bo'sh" : jami + " ta o'rinning hammasi band";
+    var hero = bosh > 0 ? bosh + " ta joy bo'sh (" + jami + ' tadan)' : 'Hamma ' + jami + ' ta joy band';
     yoz('hero-matn', hero);
     if (el('hero')) el('hero').setAttribute('aria-label', hero);
     var d = '';
-    for (var i = 0; i < jami; i++) d += i < band ? '<i></i>' : '<i class="b"></i>';
+    for (var i = 0; i < jami; i++) d += i < bosh ? '<i></i>' : '<i class="band"></i>';
     if (el('dots')) el('dots').innerHTML = d;
     yoz('narx', bosh > 0 ? 'Shu sababli faqat ' + jami + ' kishi olaman, hozir ' + bosh + " ta joy bo'sh." : 'Shu sababli faqat ' + jami + " kishi olaman, hozir bo'sh joy qolmadi.");
     yoz('oxiri', bosh > 0 ? bosh + " ta joy bo'sh" : "Joylar to'ldi");
