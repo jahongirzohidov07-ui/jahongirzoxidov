@@ -46,20 +46,39 @@ section{padding:44px 0 0}
 .btn svg{width:20px;height:20px;flex:none}
 .sub{display:block;margin-top:10px;font:500 13.5px Inter,sans-serif;color:var(--soft)}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:20px}
-.vs{display:grid;gap:12px;margin-top:6px}
-@media(min-width:620px){.vs{grid-template-columns:1fr 1fr}}
-.vs .card h3{margin-bottom:10px}
-.vs ul{margin:0;padding:0;list-style:none;font-size:16px}
-.vs li{padding:7px 0 7px 26px;position:relative;border-top:1px solid var(--rule)}
+/* Guruh darsi (qizil) va shaxsiy dastur (yashil): taqqoslash bir qarashda ko'rinsin */
+.vs{display:grid;gap:14px;margin-top:12px}
+.vs .card{padding:0;overflow:hidden}
+.vs h3{margin:0;padding:13px 18px;font:700 16px/1.3 Inter,sans-serif}
+.vs ul{margin:0;padding:0;list-style:none}
+.vs li{position:relative;padding:12px 18px 12px 50px;font-size:16px;line-height:1.45;border-top:1px solid}
 .vs li:first-child{border-top:0}
-.vs li::before{content:"";position:absolute;left:2px;top:15px;width:12px;height:2px;background:var(--no)}
-.vs .yes{border-color:var(--indigo);box-shadow:0 0 0 1px var(--indigo) inset}
-.vs .yes li::before{width:11px;height:6px;background:none;border-left:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(-45deg);top:13px}
+.vs li::before{content:"";position:absolute;left:18px;top:13px;width:21px;height:21px;border-radius:50%;background-position:center;background-repeat:no-repeat;background-size:12px}
+.vs .yoq{background:#F3E5E0;border:1px solid #DDC1B8}
+.vs .yoq h3{background:#EBD4CC;color:var(--no)}
+.vs .yoq li{color:var(--soft);border-top-color:#E4CBC2}
+.vs .yoq li::before{background-color:#A2523F;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.2 3.2l5.6 5.6M8.8 3.2l-5.6 5.6' stroke='%23FBF7EF' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.vs .yes{background:#E8F2EB;border:2px solid var(--ok);box-shadow:0 16px 30px -20px rgba(47,107,79,.7)}
+.vs .yes h3{background:var(--ok);color:#FBF7EF}
+.vs .yes li{color:var(--ink);font-weight:500;border-top-color:#CBDFD1}
+.vs .yes li::before{background-color:var(--ok);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.4l2.3 2.3 4.6-5' fill='none' stroke='%23FBF7EF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* Kompyuterda ikki ustun qatorma-qator tekislanadi: har muammo yonida uning yechimi */
+@media(min-width:620px){
+  .vs{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);row-gap:0}
+  .vs .card{display:grid;grid-row:span 5;grid-template-rows:subgrid}
+  .vs ul{display:contents}
+}
 .case{border-left:3px solid var(--gold);padding:2px 0 2px 18px;margin:18px 0}
 .case p{margin-bottom:8px}
 .three{display:grid;gap:10px;margin:16px 0 6px}
 .three div{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;font-size:16px}
-.three b{font:600 13px Inter,sans-serif;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:2px}
+.three b{font:700 14px Inter,sans-serif;color:var(--gold);display:block;margin-bottom:4px}
+.three .dori{display:block;margin-top:10px;padding-top:9px;border-top:1px dashed #C3D9C9;color:var(--ok);font:600 14.5px/1.4 Inter,sans-serif}
+.test-k{margin:14px 0 16px;padding:16px 18px;background:var(--surface);border:1px solid var(--rule);border-radius:14px}
+.test-k .q{margin:0 0 10px;font:600 19px/1.4 Inter,sans-serif;color:var(--ink)}
+.test-k .ans{margin:0;display:flex;flex-wrap:wrap;gap:6px 22px;font:500 15px/1.4 Inter,sans-serif;color:var(--soft)}
+.test-k .no{color:var(--no);font-weight:700;text-decoration:line-through;text-decoration-thickness:2px}
+.test-k .ok{color:var(--ok);font-weight:700}
 .three code{font:600 15px ui-monospace,Menlo,monospace;background:var(--deep);padding:1px 6px;border-radius:5px}
 ol.steps{list-style:none;margin:18px 0 0;padding:0;counter-reset:s}
 ol.steps li{counter-increment:s;position:relative;padding:0 0 22px 54px}
@@ -80,8 +99,12 @@ ol.steps p{margin:0;color:var(--soft);font-size:16px}
 .price .per{font:600 15px Inter,sans-serif;color:var(--soft)}
 .fit{display:grid;gap:12px}
 @media(min-width:620px){.fit{grid-template-columns:1fr 1fr}}
-.fit ul{margin:0;padding-left:20px;font-size:16px}.fit li{margin:6px 0}
+.fit ul{margin:0;padding:0;list-style:none;font-size:16px}.fit li{margin:8px 0;padding-left:31px;position:relative}
+.fit li::before{content:"";position:absolute;left:0;top:2px;width:21px;height:21px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.6 6.4l2.3 2.3 4.6-5' fill='none' stroke='%23FBF7EF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.fit .card h3{color:var(--ok)}
 .fit .card.n{background:transparent}
+.fit .card.n h3{color:var(--no)}
+.fit .card.n li::before{background-color:#A2523F;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.2 3.2l5.6 5.6M8.8 3.2l-5.6 5.6' stroke='%23FBF7EF' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
 details{border-top:1px solid var(--rule);padding:4px 0}
 details:last-of-type{border-bottom:1px solid var(--rule)}
 summary{cursor:pointer;list-style:none;padding:14px 34px 14px 0;font:600 16.5px/1.4 Inter,sans-serif;position:relative}
@@ -128,7 +151,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     <p>Ko'pchilik ko'p ishlaydi. Test yechadi, video ko'radi, so'z yodlaydi. Ball esa joyidan qimirlamaydi.</p>
     <p>Sababi oddiy. Guruhda dars o'rtacha o'quvchiga moslanadi. Siz bilgan mavzuga ham vaqt ketadi, bilmaganingizga esa yetarlicha vaqt qolmaydi. Uyda yolg'iz ishlaganda esa qaysi xato sizni ushlab turganini hech kim aytmaydi.</p>
     <div class="vs">
-      <div class="card">
+      <div class="card yoq">
         <h3>Guruh darsi</h3>
         <ul>
           <li>Hammaga bir xil mavzu, bir xil vazifa</li>
@@ -150,16 +173,20 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
   </section>
 
   <section data-qadam="keys">
-    <h2>Bir xil ball, uch xil sabab</h2>
-    <p>Yaqinda ikki o'quvchim bitta testni ishladi. Ikkalasi ham 16 tadan 8 ta to'g'ri topdi.</p>
-    <p>Ball bir xil bo'lgani uchun ikkalasiga bir xil mavzuni qayta tushuntirish mumkin edi. Men har bir xatoda to'xtab, bitta savol berdim: "Bu so'zni nima deb o'yladingiz?"</p>
+    <h2>Bitta xato, uch xil sabab</h2>
+    <p>Oddiy Present Simple savoli. Uch o'quvchi bir xil javob yozadi:</p>
+    <div class="test-k">
+      <p class="q">She ___ (go) to school every day.</p>
+      <p class="ans"><span>Uchalasining javobi: <span class="no">go</span></span><span>To'g'risi: <span class="ok">goes</span></span></p>
+    </div>
+    <p>Ball bir xil. Men har biridan bitta narsani so'rayman: "Nega shunday yozdingiz?" Javoblar uch xil chiqadi.</p>
     <div class="three">
-      <div><b>Birinchi xato</b><code>prevent</code> so'zini <code>present</code> deb o'qigan. So'zni biladi, shoshib o'xshashini ko'rgan.</div>
-      <div><b>Ikkinchi xato</b><code>claim</code> so'zining umumiy ma'nosini bilgan. IELTS aynan so'raydigan nozik ma'nosi yetishmagan.</div>
-      <div><b>Uchinchi xato</b><code>exploit</code> so'zini ikkalasi ham ilgari uchratmagan.</div>
+      <div><b>Birinchi sabab</b>Formulani bilmaydi. He, she, it bilan fe'lga -s qo'shilishini hali o'rganmagan.<span class="dori">Kerak: qoidaning o'zi va unga mashq.</span></div>
+      <div><b>Ikkinchi sabab</b>Qoidani biladi, lekin qayerda ishlatishni adashtiradi. -s ni ko'plik belgisi deb o'ylaydi, shuning uchun bitta odam haqidagi gapda qo'ymagan.<span class="dori">Kerak: qoida qayerda ishlashini ajratadigan misollar.</span></div>
+      <div><b>Uchinchi sabab</b>Qoidani ham, qayerda ishlatishni ham biladi, so'rasangiz to'g'ri tushuntirib beradi. Lekin tez yozganda yoki gapirganda qo'llay olmaydi.<span class="dori">Kerak: qoida o'ylamasdan ishlaguncha takroriy mashq.</span></div>
     </div>
     <div class="case">
-      <p>Birinchisiga diqqat mashqi kerak. Ikkinchisiga aniq ma'no kerak. Uchinchisiga yangi so'z kerak.</p>
+      <p>Uchalasiga bir xil mavzuni qayta tushuntirsangiz, faqat birinchisiga yordam beradi. Shifokor ham uchta bemorga bitta dori yozmaydi.</p>
       <p><strong>Ball sizga qayerda turganingizni aytadi. Nega o'sha yerda turganingizni faqat xatoning tahlili aytadi.</strong></p>
     </div>
   </section>

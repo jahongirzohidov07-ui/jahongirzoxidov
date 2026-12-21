@@ -11,7 +11,7 @@ const VORONKALAR = {
 const QADAM_NOMI = {
   kirdi: 'Sahifani ochdi',
   muammo: "«Nega bir xil ballda…»",
-  keys: "«Bir xil ball, uch xil sabab»",
+  keys: "«Bitta xato, uch xil sabab»",
   dastur: "«Dastur qanday ishlaydi»",
   kun: "«Bir kuningiz shunday o'tadi»",
   sir: "«Natijalaringiz sir saqlanadi»",
