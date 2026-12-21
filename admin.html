@@ -126,6 +126,12 @@
   .manba-t .barline i { display: block; height: 100%; background: var(--indigo); border-radius: 99px; }
   .manba-izoh { margin: 12px 2px 0; font-family: 'Inter', sans-serif; font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); }
   @media (max-width: 640px) { .manba-t .bar, .manba-t td.jami, .manba-t th.jami { display: none; } }
+  .joy-ed { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 0 0 14px; padding: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; font-family: 'Inter', sans-serif; font-size: 13px; color: var(--ink-soft); }
+  .joy-ed label { display: flex; flex-direction: column; gap: 4px; }
+  .joy-ed input { width: 90px; font-family: 'Inter', sans-serif; font-size: 18px; padding: 8px 10px; background: var(--parchment); border: 1px solid var(--rule); border-radius: 10px; color: var(--ink); outline: none; }
+  .joy-ed input:focus { border-color: var(--indigo); }
+  .joy-ed .holat { flex-basis: 100%; margin: 0; font-size: 12.5px; }
+  .post-t { margin-top: 14px; }
 
   /* O'qish chuqurligi */
   .cq-izoh { font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.6; color: var(--ink-soft); margin: -6px 0 16px; max-width: 760px; }
@@ -267,8 +273,9 @@
 
     <section>
       <h2>IELTS taklif sahifasi <small>jahongirzoxidov.uz/ielts</small></h2>
+      <div id="joyBox"></div>
       <div id="vorBox"><div class="empty">Yuklanmoqda…</div></div>
-      <p class="manba-izoh">Har qadamda bir odam bir marta sanaladi. Foiz o'zidan oldingi qadamga nisbatan. «Yozish»ni bosgan odam Telegram'ga o'tadi, lekin xabar yozgan-yozmaganini sayt ko'rmaydi: uni Telegram'da «IELTS» deb yozganlar soni bilan solishtiring. Post ko'rishlari sonini Telegram'ning o'zidan olasiz. Shu brauzerdan kirishlaringiz sanalmaydi.</p>
+      <p class="manba-izoh">Postlarni alohida sanash uchun kanal havolasi oxiriga belgi qo'shing: <b>jahongirzoxidov.uz/ielts?tg=p1</b>, keyingi postga <b>?tg=p2</b> (lotin harf, raqam, - va _; 16 belgigacha). Har qadamda bir odam bir marta sanaladi: bir necha postdan kirsa, qadam unga birinchi yetgan paytidagi postga yoziladi. Telegram ichidagi brauzer bu brauzerdan alohida, shuning uchun havolani o'zingiz Telegram'dan ochsangiz, u ham sanaladi. Foiz o'zidan oldingi qadamga nisbatan. «Yozish»ni bosgan odam Telegram'ga o'tadi, lekin xabar yozgan-yozmaganini sayt ko'rmaydi: uni Telegram'da «IELTS» deb yozganlar soni bilan solishtiring. Post ko'rishlari sonini Telegram'ning o'zidan olasiz. Shu brauzerdan kirishlaringiz sanalmaydi.</p>
     </section>
 
     <section>
@@ -329,6 +336,15 @@
 
   function getPin() { try { return localStorage.getItem('jz_pin') || ''; } catch (e) { return ''; } }
   function setPin(v) { try { if (v) localStorage.setItem('jz_pin', v); else localStorage.removeItem('jz_pin'); } catch (e) {} }
+
+  async function apiPost(path, body) {
+    const r = await fetch(path, { method: 'POST', headers: { 'x-admin-pin': getPin(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    let j = null;
+    try { j = await r.json(); } catch (e) {}
+    if (r.status === 401 || r.status === 429) { const err = new Error((j && j.error) || 'PIN'); err.auth = true; throw err; }
+    if (!r.ok) throw new Error((j && j.error) || ('Xatolik ' + r.status));
+    return j;
+  }
 
   async function api(path) {
     const r = await fetch(path, { headers: { 'x-admin-pin': getPin() } });
@@ -471,8 +487,36 @@
       '<tr><td><b>Jami</b></td><td class="r"><b>' + sum(m.tashrif.d30) + '</b></td><td class="r"><b>' + sum(m.oqish.d30) + '</b></td><td class="bar"></td><td class="r jami"><b>' + sum(m.tashrif.jami) + '</b></td></tr></tbody></table>';
   }
 
+  /* ---------- taklif sahifasidagi bo'sh joylar ---------- */
+  function renderJoy() {
+    const box = document.getElementById('joyBox');
+    const v = stats && stats.voronka && stats.voronka.ielts;
+    if (!v || !v.joy) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="joy-ed">' +
+      '<label>Bo\'sh joy<input type="number" id="joyBosh" min="0" max="100" inputmode="numeric" value="' + v.joy.bosh + '"></label>' +
+      '<label>Jami o\'rin<input type="number" id="joyJami" min="1" max="100" inputmode="numeric" value="' + v.joy.jami + '"></label>' +
+      '<button class="btn primary" type="button" id="joySaqla">Saqlash</button>' +
+      '<p class="holat" id="joyHolat">Sahifaning 4 joyida (yuqoridagi belgi, narx, oxirgi sarlavha, pastki panel) shu son ko\'rinadi. Telegram postlaridagi sonni o\'zingiz yangilaysiz.</p>' +
+      '</div>';
+    document.getElementById('joySaqla').addEventListener('click', async () => {
+      const holat = document.getElementById('joyHolat');
+      const bosh = Number(document.getElementById('joyBosh').value), jami = Number(document.getElementById('joyJami').value);
+      holat.textContent = 'Saqlanmoqda…';
+      try {
+        const j = await apiPost('/api/stats', { joy: 'ielts', jami, bosh });
+        v.joy = j.joy;
+        renderJoy();
+        document.getElementById('joyHolat').textContent = 'Saqlandi: ' + j.joy.jami + ' ta o\'rindan ' + j.joy.bosh + ' tasi bo\'sh. Sahifada darhol shunday ko\'rinadi.';
+      } catch (e) {
+        if (e.auth) { setPin(''); showGate(e.message); return; }
+        holat.textContent = 'Saqlanmadi: ' + e.message;
+      }
+    });
+  }
+
   /* ---------- taklif sahifasi voronkasi ---------- */
   function renderVor() {
+    renderJoy();
     const box = document.getElementById('vorBox');
     const v = stats && stats.voronka && stats.voronka.ielts;
     if (!v) { box.innerHTML = '<div class="empty">Ma\'lumot yo\'q.</div>'; return; }
@@ -486,7 +530,21 @@
     box.innerHTML = '<table class="manba-t"><thead><tr><th>Qadam</th><th class="r">Bugun</th><th class="r">Jami</th><th class="r">Oldingisidan</th><th class="bar"></th></tr></thead><tbody>' +
       v.qadamlar.map((q, i) => '<tr><td>' + esc(v.nomlar[q] || q) + '</td><td class="r">' + ((v.bugun || {})[q] || 0) + '</td><td class="r"><b>' + n(q) + '</b></td><td class="r">' + (i ? foiz(n(q), n(v.qadamlar[i - 1])) : '') + '</td><td class="bar"><div class="barline"><i style="width:' + (n(q) / bosh * 100).toFixed(1) + '%"></i></div></td></tr>').join('') +
       '</tbody></table>' +
-      (mk.length ? '<p class="manba-izoh">Manba bo\'yicha (ochdi / yozishni bosdi): ' + mk.map(m => esc(manbaNom(m, stats.manba && stats.manba.nomlar)) + ' <b>' + (manbalar[m].kirdi || 0) + ' / ' + (manbalar[m].yozdi || 0) + '</b>').join(' · ') + '</p>' : '');
+      (mk.length ? '<p class="manba-izoh">Manba bo\'yicha (ochdi / yozishni bosdi): ' + mk.map(m => esc(manbaNom(m, stats.manba && stats.manba.nomlar)) + ' <b>' + (manbalar[m].kirdi || 0) + ' / ' + (manbalar[m].yozdi || 0) + '</b>').join(' · ') + '</p>' : '') +
+      postJadval(v);
+  }
+
+  /* Post bo'yicha: ?tg=p1, ?tg=p2 ... har biri alohida qator */
+  function postJadval(v) {
+    const p = {};
+    Object.keys(v.post || {}).forEach(k => { const i = k.indexOf('|'); const q = k.slice(0, i), t = k.slice(i + 1); (p[t] = p[t] || {})[q] = v.post[k]; });
+    const teglar = Object.keys(p).sort((a, b) => (p[b].kirdi || 0) - (p[a].kirdi || 0));
+    if (!teglar.length) return '<p class="manba-izoh">Post bo\'yicha: hali belgili havola (?tg=p1) orqali kirgan yo\'q.</p>';
+    const qisqa = { kirdi: 'Ochdi', yarim: 'Yarmi', narx: 'Narx', oxiri: 'Oxiri', yozdi: 'Yozdi' };
+    return '<table class="manba-t post-t"><thead><tr><th>Post</th>' + v.qadamlar.map(q => '<th class="r">' + esc(qisqa[q] || q) + '</th>').join('') + '<th class="r">Yozdi / ochdi</th></tr></thead><tbody>' +
+      teglar.map(t => '<tr><td><b>' + esc(t) + '</b></td>' + v.qadamlar.map(q => '<td class="r">' + (p[t][q] || 0) + '</td>').join('') +
+        '<td class="r">' + ((p[t].kirdi || 0) ? Math.round((p[t].yozdi || 0) / p[t].kirdi * 100) + '%' : '') + '</td></tr>').join('') +
+      '</tbody></table>';
   }
 
   /* ---------- murojaatlar ---------- */

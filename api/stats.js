@@ -2,15 +2,16 @@
 /* Boshqaruv paneli uchun statistika. Faqat PIN bilan (x-admin-pin sarlavhasi).
    GET /api/stats -> { views: {folio: n}, daily: {YYYY-MM-DD: n}, total, today,
                        manba: { tashrif: {jami, d30}, oqish: {jami, d30}, nomlar },
-                       voronka: { ielts: { qadamlar, nomlar, jami, manba, bugun } } }
+                       voronka: { ielts: { qadamlar, nomlar, jami, manba, bugun, post, joy } } }
+   POST /api/stats {joy: 'ielts', jami: 10, bosh: 6} -> taklif sahifasidagi bo'sh joylarni saqlaydi
    GET /api/stats?chuq=hammasi     -> har insho bo'yicha o'qish chuqurligi xulosasi
    GET /api/stats?chuq=14[&ver=..] -> bitta insho, har bo'lak: yetdi / o'qidi / to'xtadi */
 
-const { configured, pipeline, hashToObj } = require('./_lib/redis');
-const { today, send, checkPin } = require('./_lib/util');
+const { configured, redis, pipeline, hashToObj } = require('./_lib/redis');
+const { today, send, checkPin, readJson } = require('./_lib/util');
 const { NOMLAR } = require('./_lib/manba');
 const { insholar, birInsho, yigindi } = require('./_lib/chuqur');
-const { VORONKALAR, QADAM_NOMI } = require('./_lib/voronka');
+const { VORONKALAR, QADAM_NOMI, JOY_ASL, joyQiymat } = require('./_lib/voronka');
 
 /* Oxirgi 30 kun (Toshkent vaqti), bugun ham kiradi */
 function kunlar() {
@@ -69,11 +70,28 @@ async function chuqBatafsil(folio, verQ) {
 }
 
 module.exports = async (req, res) => {
-  if (req.method !== 'GET') return send(res, 405, { error: 'method' });
+  if (req.method !== 'GET' && req.method !== 'POST') return send(res, 405, { error: 'method' });
   if (!configured()) return send(res, 503, { error: 'Baza ulanmagan' });
 
   const auth = await checkPin(req);
   if (!auth.ok) return send(res, auth.locked ? 429 : 401, { error: auth.reason });
+
+  /* Bo'sh joylar sonini o'zgartirish (taklif sahifasining 4 joyida ko'rinadi) */
+  if (req.method === 'POST') {
+    const b = await readJson(req);
+    const jnom = String(b.joy || '');
+    if (!Object.prototype.hasOwnProperty.call(JOY_ASL, jnom)) return send(res, 400, { error: 'joy' });
+    const jami = Number(b.jami), bosh = Number(b.bosh);
+    if (!Number.isInteger(jami) || jami < 1 || jami > 100 || !Number.isInteger(bosh) || bosh < 0 || bosh > jami) {
+      return send(res, 400, { error: "Bo'sh joy 0 dan jami o'ringacha, jami 1 dan 100 gacha bo'lsin" });
+    }
+    try {
+      await redis('HSET', 'joy:' + jnom, 'jami', jami, 'bosh', bosh);
+      return send(res, 200, { ok: true, joy: { jami, bosh } });
+    } catch (e) {
+      return send(res, 500, { error: 'redis' });
+    }
+  }
 
   const q = req.query || {};
   if (q.chuq !== undefined) {
@@ -93,11 +111,23 @@ module.exports = async (req, res) => {
     days.forEach(d => { cmds.push(['HGETALL', 'src:tashrif:' + d]); cmds.push(['HGETALL', 'src:oqish:' + d]); });
     const vnomlar = Object.keys(VORONKALAR);
     const vBosh = cmds.length;
-    vnomlar.forEach(n => { cmds.push(['HGETALL', 'vor:' + n]); cmds.push(['HGETALL', 'vor:' + n + ':src']); cmds.push(['HGETALL', 'vor:' + n + ':' + today()]); });
+    const VQ = 5; /* har voronka uchun so'rovlar soni */
+    vnomlar.forEach(n => {
+      cmds.push(['HGETALL', 'vor:' + n]);
+      cmds.push(['HGETALL', 'vor:' + n + ':src']);
+      cmds.push(['HGETALL', 'vor:' + n + ':' + today()]);
+      cmds.push(['HGETALL', 'vor:' + n + ':post']);
+      cmds.push(['HGETALL', 'joy:' + n]);
+    });
     const r = await pipeline(cmds);
     const voronka = {};
     vnomlar.forEach((n, i) => {
-      voronka[n] = { qadamlar: VORONKALAR[n], nomlar: QADAM_NOMI, jami: hashToObj(r[vBosh + i * 3]), manba: hashToObj(r[vBosh + i * 3 + 1]), bugun: hashToObj(r[vBosh + i * 3 + 2]) };
+      const k = vBosh + i * VQ;
+      voronka[n] = {
+        qadamlar: VORONKALAR[n], nomlar: QADAM_NOMI,
+        jami: hashToObj(r[k]), manba: hashToObj(r[k + 1]), bugun: hashToObj(r[k + 2]), post: hashToObj(r[k + 3]),
+        joy: Object.prototype.hasOwnProperty.call(JOY_ASL, n) ? joyQiymat(n, hashToObj(r[k + 4])) : null
+      };
     });
     const views = hashToObj(r[0]);
     const daily = hashToObj(r[1]);

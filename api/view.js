@@ -4,14 +4,16 @@
    POST /api/view {folio, vid, src}  -> hisoblaydi (bir o'quvchi kuniga 1 marta) -> { views: 13 }
    POST /api/view {tashrif: 1, vid, src} -> saytga kirish manbai (bir kishi kuniga 1 marta)
    POST /api/view {chuq: 1, folio, ver, max, bits, sec, vid, src} -> o'qish chuqurligi (_lib/chuqur.js)
-   POST /api/view {voronka: 'ielts', qadam: 'kirdi', vid, src} -> taklif sahifasi voronkasi (_lib/voronka.js) */
+   POST /api/view {voronka: 'ielts', qadam: 'kirdi', vid, src, teg} -> taklif sahifasi voronkasi (_lib/voronka.js);
+        teg — kanal havolasidagi ?tg=p1 belgisi, har post alohida sanaladi
+   GET  /api/view?joy=ielts                -> { jami: 10, bosh: 8 } taklif sahifasidagi bo'sh joylar */
 
 const crypto = require('crypto');
-const { configured, redis, pipeline } = require('./_lib/redis');
+const { configured, redis, pipeline, hashToObj } = require('./_lib/redis');
 const { clientIp, today, readJson, send } = require('./_lib/util');
 const { manba, isBot } = require('./_lib/manba');
 const { birInsho } = require('./_lib/chuqur');
-const { VORONKALAR } = require('./_lib/voronka');
+const { VORONKALAR, JOY_ASL, joyQiymat, TEG_RE } = require('./_lib/voronka');
 
 const KUN40 = 40 * 86400;
 
@@ -21,6 +23,16 @@ module.exports = async (req, res) => {
   if (!configured()) return send(res, 503, { error: 'Baza ulanmagan' });
 
   if (req.method === 'GET') {
+    /* Taklif sahifasidagi bo'sh joylar soni (ochiq, PIN shart emas) */
+    if (req.query && req.query.joy !== undefined) {
+      const jnom = String(req.query.joy);
+      if (!Object.prototype.hasOwnProperty.call(JOY_ASL, jnom)) return send(res, 400, { error: 'joy' });
+      try {
+        return send(res, 200, joyQiymat(jnom, hashToObj(await redis('HGETALL', 'joy:' + jnom))));
+      } catch (e) {
+        return send(res, 500, { error: 'redis' });
+      }
+    }
     const folio = String((req.query && req.query.folio) || '');
     if (!FOLIO_RE.test(folio)) return send(res, 400, { error: 'folio' });
     try {
@@ -79,15 +91,19 @@ module.exports = async (req, res) => {
       const vvid = String(body.vid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40)
         || crypto.createHash('sha256').update(clientIp(req)).digest('hex').slice(0, 16);
       const vday = today();
+      const teg = String(body.teg || '').toLowerCase();
       try {
         const fresh = await redis('SET', 'vseen:' + nom + ':' + qadam + ':' + vvid, vday, 'NX', 'EX', KUN40);
         if (fresh === 'OK') {
-          await pipeline([
+          const cmds = [
             ['HINCRBY', 'vor:' + nom, qadam, 1],
             ['HINCRBY', 'vor:' + nom + ':' + vday, qadam, 1],
             ['EXPIRE', 'vor:' + nom + ':' + vday, KUN40],
             ['HINCRBY', 'vor:' + nom + ':src', qadam + '|' + src, 1]
-          ]);
+          ];
+          /* Post bo'yicha: bir odam qaysi postdan birinchi kelgan bo'lsa, o'sha postga yoziladi */
+          if (TEG_RE.test(teg)) cmds.push(['HINCRBY', 'vor:' + nom + ':post', qadam + '|' + teg, 1]);
+          await pipeline(cmds);
         }
         return send(res, 200, { ok: true, counted: fresh === 'OK' });
       } catch (e) {
