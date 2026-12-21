@@ -266,6 +266,12 @@
     </section>
 
     <section>
+      <h2>IELTS taklif sahifasi <small>jahongirzoxidov.uz/ielts</small></h2>
+      <div id="vorBox"><div class="empty">Yuklanmoqda…</div></div>
+      <p class="manba-izoh">Har qadamda bir odam bir marta sanaladi. Foiz o'zidan oldingi qadamga nisbatan. «Yozish»ni bosgan odam Telegram'ga o'tadi, lekin xabar yozgan-yozmaganini sayt ko'rmaydi: uni Telegram'da «IELTS» deb yozganlar soni bilan solishtiring. Post ko'rishlari sonini Telegram'ning o'zidan olasiz. Shu brauzerdan kirishlaringiz sanalmaydi.</p>
+    </section>
+
+    <section>
       <h2>Qayerdan kelishyapti <small>oxirgi 30 kun</small></h2>
       <div id="manbaBox"><div class="empty">Yuklanmoqda…</div></div>
       <p class="manba-izoh">Tashrif: saytga kirgan odamlar (bir kishi kuniga bir marta sanaladi). O'qish: insho kamida 8 soniya o'qilgan. Telegram'ning iPhone ilovasidan ochilganlar ko'pincha «To'g'ridan» bo'lib ko'rinadi. Kanalga havola tashlaganda oxiriga <b>?tg</b> qo'shsangiz (masalan, jahongirzoxidov.uz/insho/11?tg), aniq Telegram deb sanaladi. Instagram uchun <b>?ig</b>.</p>
@@ -465,6 +471,24 @@
       '<tr><td><b>Jami</b></td><td class="r"><b>' + sum(m.tashrif.d30) + '</b></td><td class="r"><b>' + sum(m.oqish.d30) + '</b></td><td class="bar"></td><td class="r jami"><b>' + sum(m.tashrif.jami) + '</b></td></tr></tbody></table>';
   }
 
+  /* ---------- taklif sahifasi voronkasi ---------- */
+  function renderVor() {
+    const box = document.getElementById('vorBox');
+    const v = stats && stats.voronka && stats.voronka.ielts;
+    if (!v) { box.innerHTML = '<div class="empty">Ma\'lumot yo\'q.</div>'; return; }
+    const n = q => v.jami[q] || 0;
+    if (!n(v.qadamlar[0])) { box.innerHTML = '<div class="empty">Hozircha hech kim kirmagan. Havola tarqatilgach shu yerda ko\'rinadi.</div>'; return; }
+    const bosh = n(v.qadamlar[0]);
+    const foiz = (a, b) => b ? Math.round(a / b * 100) + '%' : '';
+    const manbalar = {};
+    Object.keys(v.manba || {}).forEach(k => { const i = k.indexOf('|'); const q = k.slice(0, i), m = k.slice(i + 1); (manbalar[m] = manbalar[m] || {})[q] = v.manba[k]; });
+    const mk = Object.keys(manbalar).sort((a, b) => (manbalar[b].kirdi || 0) - (manbalar[a].kirdi || 0));
+    box.innerHTML = '<table class="manba-t"><thead><tr><th>Qadam</th><th class="r">Bugun</th><th class="r">Jami</th><th class="r">Oldingisidan</th><th class="bar"></th></tr></thead><tbody>' +
+      v.qadamlar.map((q, i) => '<tr><td>' + esc(v.nomlar[q] || q) + '</td><td class="r">' + ((v.bugun || {})[q] || 0) + '</td><td class="r"><b>' + n(q) + '</b></td><td class="r">' + (i ? foiz(n(q), n(v.qadamlar[i - 1])) : '') + '</td><td class="bar"><div class="barline"><i style="width:' + (n(q) / bosh * 100).toFixed(1) + '%"></i></div></td></tr>').join('') +
+      '</tbody></table>' +
+      (mk.length ? '<p class="manba-izoh">Manba bo\'yicha (ochdi / yozishni bosdi): ' + mk.map(m => esc(manbaNom(m, stats.manba && stats.manba.nomlar)) + ' <b>' + (manbalar[m].kirdi || 0) + ' / ' + (manbalar[m].yozdi || 0) + '</b>').join(' · ') + '</p>' : '');
+  }
+
   /* ---------- murojaatlar ---------- */
   let mur = { items: [], turlar: {} }, murTuri = '';
   function aloqaLink(a) {
@@ -660,6 +684,7 @@
       else stats = s;
       renderStats();
       renderManba();
+      renderVor();
       renderEssays();
       renderPrograms(p);
       loadMk();

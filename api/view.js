@@ -3,13 +3,15 @@
    GET  /api/view?folio=6            -> { views: 12 }
    POST /api/view {folio, vid, src}  -> hisoblaydi (bir o'quvchi kuniga 1 marta) -> { views: 13 }
    POST /api/view {tashrif: 1, vid, src} -> saytga kirish manbai (bir kishi kuniga 1 marta)
-   POST /api/view {chuq: 1, folio, ver, max, bits, sec, vid, src} -> o'qish chuqurligi (_lib/chuqur.js) */
+   POST /api/view {chuq: 1, folio, ver, max, bits, sec, vid, src} -> o'qish chuqurligi (_lib/chuqur.js)
+   POST /api/view {voronka: 'ielts', qadam: 'kirdi', vid, src} -> taklif sahifasi voronkasi (_lib/voronka.js) */
 
 const crypto = require('crypto');
 const { configured, redis, pipeline } = require('./_lib/redis');
 const { clientIp, today, readJson, send } = require('./_lib/util');
 const { manba, isBot } = require('./_lib/manba');
 const { birInsho } = require('./_lib/chuqur');
+const { VORONKALAR } = require('./_lib/voronka');
 
 const KUN40 = 40 * 86400;
 
@@ -62,6 +64,33 @@ module.exports = async (req, res) => {
         ]);
         return send(res, 200, { ok: true });
       } catch (err) {
+        return send(res, 500, { error: 'redis' });
+      }
+    }
+
+    /* Taklif sahifasi voronkasi: har qadam bir odamga bir marta sanaladi (40 kun ichida).
+       Shaxsiy ma'lumot yo'q: faqat qadam bo'yicha umumiy son, kun va manba kesimida. */
+    if (body.voronka) {
+      if (isBot(req)) return send(res, 200, { ok: true });
+      const nom = String(body.voronka);
+      const qadam = String(body.qadam || '');
+      const qadamlar = Object.prototype.hasOwnProperty.call(VORONKALAR, nom) ? VORONKALAR[nom] : null;
+      if (!qadamlar || qadamlar.indexOf(qadam) < 0) return send(res, 400, { error: 'voronka' });
+      const vvid = String(body.vid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40)
+        || crypto.createHash('sha256').update(clientIp(req)).digest('hex').slice(0, 16);
+      const vday = today();
+      try {
+        const fresh = await redis('SET', 'vseen:' + nom + ':' + qadam + ':' + vvid, vday, 'NX', 'EX', KUN40);
+        if (fresh === 'OK') {
+          await pipeline([
+            ['HINCRBY', 'vor:' + nom, qadam, 1],
+            ['HINCRBY', 'vor:' + nom + ':' + vday, qadam, 1],
+            ['EXPIRE', 'vor:' + nom + ':' + vday, KUN40],
+            ['HINCRBY', 'vor:' + nom + ':src', qadam + '|' + src, 1]
+          ]);
+        }
+        return send(res, 200, { ok: true, counted: fresh === 'OK' });
+      } catch (e) {
         return send(res, 500, { error: 'redis' });
       }
     }

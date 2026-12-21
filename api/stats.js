@@ -1,7 +1,8 @@
 'use strict';
 /* Boshqaruv paneli uchun statistika. Faqat PIN bilan (x-admin-pin sarlavhasi).
    GET /api/stats -> { views: {folio: n}, daily: {YYYY-MM-DD: n}, total, today,
-                       manba: { tashrif: {jami, d30}, oqish: {jami, d30}, nomlar } }
+                       manba: { tashrif: {jami, d30}, oqish: {jami, d30}, nomlar },
+                       voronka: { ielts: { qadamlar, nomlar, jami, manba, bugun } } }
    GET /api/stats?chuq=hammasi     -> har insho bo'yicha o'qish chuqurligi xulosasi
    GET /api/stats?chuq=14[&ver=..] -> bitta insho, har bo'lak: yetdi / o'qidi / to'xtadi */
 
@@ -9,6 +10,7 @@ const { configured, pipeline, hashToObj } = require('./_lib/redis');
 const { today, send, checkPin } = require('./_lib/util');
 const { NOMLAR } = require('./_lib/manba');
 const { insholar, birInsho, yigindi } = require('./_lib/chuqur');
+const { VORONKALAR, QADAM_NOMI } = require('./_lib/voronka');
 
 /* Oxirgi 30 kun (Toshkent vaqti), bugun ham kiradi */
 function kunlar() {
@@ -89,7 +91,14 @@ module.exports = async (req, res) => {
     const days = kunlar();
     const cmds = [['HGETALL', 'views'], ['HGETALL', 'daily'], ['HGETALL', 'src:tashrif'], ['HGETALL', 'src:oqish']];
     days.forEach(d => { cmds.push(['HGETALL', 'src:tashrif:' + d]); cmds.push(['HGETALL', 'src:oqish:' + d]); });
+    const vnomlar = Object.keys(VORONKALAR);
+    const vBosh = cmds.length;
+    vnomlar.forEach(n => { cmds.push(['HGETALL', 'vor:' + n]); cmds.push(['HGETALL', 'vor:' + n + ':src']); cmds.push(['HGETALL', 'vor:' + n + ':' + today()]); });
     const r = await pipeline(cmds);
+    const voronka = {};
+    vnomlar.forEach((n, i) => {
+      voronka[n] = { qadamlar: VORONKALAR[n], nomlar: QADAM_NOMI, jami: hashToObj(r[vBosh + i * 3]), manba: hashToObj(r[vBosh + i * 3 + 1]), bugun: hashToObj(r[vBosh + i * 3 + 2]) };
+    });
     const views = hashToObj(r[0]);
     const daily = hashToObj(r[1]);
     const total = Object.values(views).reduce((a, b) => a + b, 0);
@@ -100,7 +109,7 @@ module.exports = async (req, res) => {
       oqish: { jami: hashToObj(r[3]), d30: o30 },
       nomlar: NOMLAR
     };
-    return send(res, 200, { views, daily, total, today: daily[today()] || 0, date: today(), manba });
+    return send(res, 200, { views, daily, total, today: daily[today()] || 0, date: today(), manba, voronka });
   } catch (e) {
     return send(res, 500, { error: 'redis' });
   }
