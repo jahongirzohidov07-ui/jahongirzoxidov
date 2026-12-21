@@ -35,7 +35,13 @@ p{margin:0 0 14px;text-wrap:pretty}
 section{padding:44px 0 0}
 .hero{padding-top:38px}
 .quote{font:500 italic 20px/1.4 'Literata',serif;color:var(--indigo);margin:0 0 4px}
-.quote-izoh{font:500 14.5px/1.5 Inter,sans-serif;color:var(--soft);margin:0 0 18px;max-width:34em}
+.quote-izoh{font:500 14.5px/1.5 Inter,sans-serif;color:var(--soft);margin:0;max-width:34em}
+/* Kim gapiryapti: yuz va so'z yonma-yon */
+.soz{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start;margin:0 0 22px}
+.yuz{display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--rule)}
+.kim{display:inline-flex;align-items:center;gap:12px;margin-top:34px;text-align:left;font:500 14px/1.35 Inter,sans-serif;color:var(--soft)}
+.kim .yuz{width:48px;height:48px}
+.kim b{display:block;color:var(--ink);font-weight:600}
 /* Bo'sh joylar soni serverdan kelguncha (ko'pi bilan 1,5 soniya) eski son ko'rinmaydi */
 .js .jw{visibility:hidden}.js.joy-ok .jw{visibility:visible}
 /* Bo'sh joylar tugma ostida: yashil = bo'sh o'rin (sahifadagi ✓ bilan bir rang), kulrang kontur = band */
@@ -130,8 +136,13 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
   <div class="top"><a href="/">Jahongir Zoxidov</a><span>IELTS · shaxsiy dastur</span></div>
 
   <section class="hero">
-    <p class="quote">"O'zingiz dars o'tmaysizmi?"</p>
-    <p class="quote-izoh">Bu savolni menga ko'p berishadi. O'tardim. Ikki yil oldin individual darsim oyiga 5&nbsp;000&nbsp;000&nbsp;so'm edi, vaqtim yetmagani uchun to'xtatdim. Endi 10 kishi bilan qaytdim: har kuni, har biriga alohida.</p>
+    <div class="soz">
+      <img class="yuz" src="/assets/jahongir-yuz.jpg" width="56" height="56" alt="Jahongir Zoxidov">
+      <div>
+        <p class="quote">"O'zingiz dars o'tmaysizmi?"</p>
+        <p class="quote-izoh">Bu savolni menga ko'p berishadi. O'tardim. Ikki yil oldin individual darsim oyiga 5&nbsp;000&nbsp;000&nbsp;so'm edi, vaqtim yetmagani uchun to'xtatdim. Hozir vaqtim bor, shuning uchun 10 kishigacha individual online olaman: har kuni, har biriga alohida.</p>
+      </div>
+    </div>
     <span class="eyebrow">Personalized teaching</span>
     <h1>Dastur sizning xatolaringizdan tuziladi</h1>
     <p class="lead">Guruh yo'q. Tayyor kitobning navbatdagi sahifasi yo'q. IELTS 7.0 va undan yuqori ball uchun har kuni faqat sizga tayyorlanadigan vazifa va har kuni keladigan feedback.</p>
@@ -144,7 +155,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
         <span class="dots" data-joy="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="band"></i><i class="band"></i></span>
         <span data-joy="hero-matn">8 ta joy bo'sh (10 tadan)</span>
       </div>
-      <span class="sub">"IELTS" deb yozsangiz, daraja testini yuboraman. Natijasiga qarab sizni nima ushlab turganini va reja qanday bo'lishini aytaman. Qaror keyin.</span>
+      <span class="sub">"IELTS" deb yozsangiz, bepul daraja testini yuboraman. Natijasiga qarab sizni nima ushlab turganini va reja qanday bo'lishini aytaman. Qaror keyin.</span>
     </div>
   </section>
 
@@ -259,7 +270,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     <details><summary>Dars online bo'ladimi?</summary><p>Ha, dastur online. Vazifa va feedback har kuni yozma keladi, kerak bo'lgan joyda jonli dars o'tamiz.</p></details>
     <details><summary>Kuniga qancha vaqt kerak?</summary><p>Buni birinchi suhbatda birga belgilaymiz. Reja siz ajrata oladigan vaqtga qarab tuziladi va shu vaqtda bajarib bo'ladigan hajm beriladi.</p></details>
     <details><summary>Darajam B1 dan past bo'lsa-chi?</summary><p>Hozircha bu dasturga faqat B1 va undan yuqori darajadagilar olinadi. Darajangizni daraja testi ko'rsatadi.</p></details>
-    <details><summary>Qabul qanday bo'ladi?</summary><p>Telegramda "IELTS" deb yozasiz. Daraja testini ishlaysiz. Natijaga qarab sizga mos reja qanday bo'lishini aytaman, keyin qaror qilasiz.</p></details>
+    <details><summary>Qabul qanday bo'ladi?</summary><p>Telegramda "IELTS" deb yozasiz. Bepul daraja testini ishlaysiz. Natijaga qarab sizga mos reja qanday bo'lishini aytaman, keyin qaror qilasiz.</p></details>
     <details><summary>Natijalarimni kimdir ko'radimi?</summary><p>Yo'q. Shaxsiy sahifangiz faqat sizga beriladigan yopiq havola orqali ochiladi.</p></details>
   </section>
 
@@ -271,7 +282,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
       Telegramda "IELTS" deb yozish
     </a>
     <span class="sub">t.me/JahongirZokhidov</span>
-    <p class="sig">Jahongir Zoxidov · <a href="/">jahongirzoxidov.uz</a></p>
+    <div class="kim"><img class="yuz" src="/assets/jahongir-yuz.jpg" width="48" height="48" alt="" loading="lazy"><span><b>Jahongir Zoxidov</b>Jony Academy asoschisi<br><a href="/">jahongirzoxidov.uz</a></span></div>
   </div>
 </main>
 
