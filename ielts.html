@@ -123,7 +123,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     </div>
   </section>
 
-  <section>
+  <section data-qadam="muammo">
     <h2>Nega bir xil ballda oylab turib qolasiz</h2>
     <p>Ko'pchilik ko'p ishlaydi. Test yechadi, video ko'radi, so'z yodlaydi. Ball esa joyidan qimirlamaydi.</p>
     <p>Sababi oddiy. Guruhda dars o'rtacha o'quvchiga moslanadi. Siz bilgan mavzuga ham vaqt ketadi, bilmaganingizga esa yetarlicha vaqt qolmaydi. Uyda yolg'iz ishlaganda esa qaysi xato sizni ushlab turganini hech kim aytmaydi.</p>
@@ -149,7 +149,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     </div>
   </section>
 
-  <section>
+  <section data-qadam="keys">
     <h2>Bir xil ball, uch xil sabab</h2>
     <p>Yaqinda ikki o'quvchim bitta testni ishladi. Ikkalasi ham 16 tadan 8 ta to'g'ri topdi.</p>
     <p>Ball bir xil bo'lgani uchun ikkalasiga bir xil mavzuni qayta tushuntirish mumkin edi. Men har bir xatoda to'xtab, bitta savol berdim: "Bu so'zni nima deb o'yladingiz?"</p>
@@ -164,7 +164,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     </div>
   </section>
 
-  <section>
+  <section data-qadam="dastur">
     <h2>Dastur qanday ishlaydi</h2>
     <ol class="steps">
       <li><h3>Darajangiz tekshiriladi</h3><p>Qaysi so'zlarni bilmaysiz, qaysi savol turida ball yo'qotasiz, Writing'da qaysi xato takrorlanadi, hammasi boshida aniqlanadi.</p></li>
@@ -175,7 +175,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     </ol>
   </section>
 
-  <section>
+  <section data-qadam="kun">
     <h2>Bir kuningiz shunday o'tadi</h2>
     <div class="day">
       <div><b>Ertalab</b><span>Faqat siz uchun tayyorlangan vazifa keladi.</span></div>
@@ -186,12 +186,12 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     </div>
   </section>
 
-  <div class="sir">
+  <div class="sir" data-qadam="sir">
     <h2>Natijalaringiz sir saqlanadi</h2>
     <p>Test natijalaringiz, javoblaringiz va xatolaringizni faqat siz va men ko'ramiz. Guruh oldida xato qilishdan tortinadiganlar bu yerda bemalol ishlaydi.</p>
   </div>
 
-  <section id="narx">
+  <section id="narx" data-qadam="narx">
     <h2>Narxi</h2>
     <div class="card price">
       <span class="old">5 000 000 so'm</span>
@@ -203,7 +203,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     <p>Har bir o'quvchiga har kuni alohida vaqt ajrataman. <span class="jw" data-joy="narx">Shu sababli faqat 10 kishi olaman, hozir 8 ta joy bo'sh.</span></p>
   </section>
 
-  <section>
+  <section data-qadam="kimga">
     <h2>Kimlar uchun</h2>
     <div class="fit">
       <div class="card">
@@ -225,7 +225,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     </div>
   </section>
 
-  <section>
+  <section data-qadam="savol">
     <h2>Savollar</h2>
     <details><summary>Dars online bo'ladimi?</summary><p>Ha, dastur online. Vazifa va feedback har kuni yozma keladi, kerak bo'lgan joyda jonli dars o'tamiz.</p></details>
     <details><summary>Kuniga qancha vaqt kerak?</summary><p>Buni birinchi suhbatda birga belgilaymiz. Reja siz ajrata oladigan vaqtga qarab tuziladi va shu vaqtda bajarib bo'ladigan hajm beriladi.</p></details>
@@ -234,7 +234,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     <details><summary>Natijalarimni kimdir ko'radimi?</summary><p>Yo'q. Shaxsiy sahifangiz faqat sizga beriladigan yopiq havola orqali ochiladi.</p></details>
   </section>
 
-  <div class="end" id="oxiri">
+  <div class="end" id="oxiri" data-qadam="oxiri">
     <h2 class="jw" data-joy="oxiri">8 ta joy bo'sh</h2>
     <p class="lead" data-joy="oxiri-izoh">Maqsadingiz qat'iy bo'lsa, bitta so'z yozing.</p>
     <a class="btn cta" href="https://t.me/JahongirZokhidov?text=IELTS" target="_blank" rel="noopener">
@@ -305,11 +305,18 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
       fetch('/api/view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () {});
     } catch (e) {}
   }
-  function qadam(q) {
+  function qadam(q, tugma) {
     if (yuborildi[q]) return;
     yuborildi[q] = 1;
-    post({ voronka: NOM, qadam: q, vid: vid(), src: MANBA, teg: TEG });
+    var b = { voronka: NOM, qadam: q, vid: vid(), src: MANBA, teg: TEG };
+    if (tugma) b.tugma = tugma;
+    post(b);
   }
+
+  /* Qaysi joygacha o'qidi: bo'lim (data-qadam) ekranning yuqori 60% iga chiqqanda «yetdi» deb sanaladi.
+     Keyingi bo'limga yetgan odam oldingilaridan ham o'tgan, shuning uchun ular ham belgilanadi. */
+  var BOLIMLAR = Array.prototype.slice.call(document.querySelectorAll('[data-qadam]'));
+  function yetdi(k) { for (var i = 0; i <= k && i < BOLIMLAR.length; i++) qadam(BOLIMLAR[i].getAttribute('data-qadam')); }
 
   /* Bo'sh joylar: boshqaruv panelida o'zgartiriladi, sahifaning 4 joyiga shu yerdan yoziladi.
      Server javob bermasa, HTML'dagi son qoladi. */
@@ -346,7 +353,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
   function scroll() {
     var h = document.documentElement, max = h.scrollHeight - window.innerHeight;
     var y = window.scrollY || h.scrollTop;
-    if (max > 0 && y / max >= 0.5) qadam('yarim');
+    if (max > 0 && y >= max - 4) yetdi(BOLIMLAR.length - 1);
     bar.classList.toggle('on', y > 520);
   }
   window.addEventListener('scroll', scroll, { passive: true });
@@ -356,15 +363,25 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
-        qadam(e.target.id === 'narx' ? 'narx' : 'oxiri');
+        yetdi(BOLIMLAR.indexOf(e.target));
         io.unobserve(e.target);
       });
-    }, { threshold: 0.35 });
-    io.observe(document.getElementById('narx'));
-    io.observe(document.getElementById('oxiri'));
+    }, { rootMargin: '0px 0px -40% 0px' });
+    BOLIMLAR.forEach(function (b) { io.observe(b); });
   }
+  /* «Yozish»: qaysi tugmadan bosilgani ham yoziladi */
   Array.prototype.forEach.call(document.querySelectorAll('.cta'), function (a) {
-    a.addEventListener('click', function () { qadam('yozdi'); });
+    var t = a.closest('.hero') ? 'yuqori' : (a.closest('.bar') ? 'panel' : 'oxiri');
+    a.addEventListener('click', function () { qadam('yozdi', t); });
+  });
+  /* «Savollar»: qaysi savol ochildi (odamlarni nima o'ylantiryapti) */
+  var ochildi = {};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-qadam="savol"] details'), function (d, i) {
+    d.addEventListener('toggle', function () {
+      if (!d.open || ochildi[i]) return;
+      ochildi[i] = 1;
+      post({ voronka: NOM, savol: i, vid: vid(), src: MANBA, teg: TEG });
+    });
   });
 })();
 </script>

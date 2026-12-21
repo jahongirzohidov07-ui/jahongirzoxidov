@@ -2,7 +2,7 @@
 /* Boshqaruv paneli uchun statistika. Faqat PIN bilan (x-admin-pin sarlavhasi).
    GET /api/stats -> { views: {folio: n}, daily: {YYYY-MM-DD: n}, total, today,
                        manba: { tashrif: {jami, d30}, oqish: {jami, d30}, nomlar },
-                       voronka: { ielts: { qadamlar, nomlar, jami, manba, bugun, post, joy } } }
+                       voronka: { ielts: { qadamlar, nomlar, jami, manba, bugun, post, joy, tugma, tugmalar, savol, savollar } } }
    POST /api/stats {joy: 'ielts', jami: 10, bosh: 6} -> taklif sahifasidagi bo'sh joylarni saqlaydi
    GET /api/stats?chuq=hammasi     -> har insho bo'yicha o'qish chuqurligi xulosasi
    GET /api/stats?chuq=14[&ver=..] -> bitta insho, har bo'lak: yetdi / o'qidi / to'xtadi */
@@ -11,7 +11,7 @@ const { configured, redis, pipeline, hashToObj } = require('./_lib/redis');
 const { today, send, checkPin, readJson } = require('./_lib/util');
 const { NOMLAR } = require('./_lib/manba');
 const { insholar, birInsho, yigindi } = require('./_lib/chuqur');
-const { VORONKALAR, QADAM_NOMI, JOY_ASL, joyQiymat } = require('./_lib/voronka');
+const { VORONKALAR, QADAM_NOMI, TUGMALAR, SAVOLLAR, JOY_ASL, joyQiymat } = require('./_lib/voronka');
 
 /* Oxirgi 30 kun (Toshkent vaqti), bugun ham kiradi */
 function kunlar() {
@@ -111,13 +111,15 @@ module.exports = async (req, res) => {
     days.forEach(d => { cmds.push(['HGETALL', 'src:tashrif:' + d]); cmds.push(['HGETALL', 'src:oqish:' + d]); });
     const vnomlar = Object.keys(VORONKALAR);
     const vBosh = cmds.length;
-    const VQ = 5; /* har voronka uchun so'rovlar soni */
+    const VQ = 7; /* har voronka uchun so'rovlar soni */
     vnomlar.forEach(n => {
       cmds.push(['HGETALL', 'vor:' + n]);
       cmds.push(['HGETALL', 'vor:' + n + ':src']);
       cmds.push(['HGETALL', 'vor:' + n + ':' + today()]);
       cmds.push(['HGETALL', 'vor:' + n + ':post']);
       cmds.push(['HGETALL', 'joy:' + n]);
+      cmds.push(['HGETALL', 'vor:' + n + ':tugma']);
+      cmds.push(['HGETALL', 'vor:' + n + ':savol']);
     });
     const r = await pipeline(cmds);
     const voronka = {};
@@ -126,7 +128,9 @@ module.exports = async (req, res) => {
       voronka[n] = {
         qadamlar: VORONKALAR[n], nomlar: QADAM_NOMI,
         jami: hashToObj(r[k]), manba: hashToObj(r[k + 1]), bugun: hashToObj(r[k + 2]), post: hashToObj(r[k + 3]),
-        joy: Object.prototype.hasOwnProperty.call(JOY_ASL, n) ? joyQiymat(n, hashToObj(r[k + 4])) : null
+        joy: Object.prototype.hasOwnProperty.call(JOY_ASL, n) ? joyQiymat(n, hashToObj(r[k + 4])) : null,
+        tugma: hashToObj(r[k + 5]), tugmalar: TUGMALAR[n] || {},
+        savol: hashToObj(r[k + 6]), savollar: SAVOLLAR[n] || []
       };
     });
     const views = hashToObj(r[0]);

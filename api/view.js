@@ -5,7 +5,8 @@
    POST /api/view {tashrif: 1, vid, src} -> saytga kirish manbai (bir kishi kuniga 1 marta)
    POST /api/view {chuq: 1, folio, ver, max, bits, sec, vid, src} -> o'qish chuqurligi (_lib/chuqur.js)
    POST /api/view {voronka: 'ielts', qadam: 'kirdi', vid, src, teg} -> taklif sahifasi voronkasi (_lib/voronka.js);
-        teg — kanal havolasidagi ?tg=p1 belgisi, har post alohida sanaladi
+        teg — kanal havolasidagi ?tg=p1 belgisi, har post alohida sanaladi; yozdi bilan tugma (yuqori/oxiri/panel)
+   POST /api/view {voronka: 'ielts', savol: 2, vid}  -> «Savollar»dagi 3-savol ochildi (bir odam bir marta)
    GET  /api/view?joy=ielts                -> { jami: 10, bosh: 8 } taklif sahifasidagi bo'sh joylar */
 
 const crypto = require('crypto');
@@ -13,7 +14,7 @@ const { configured, redis, pipeline, hashToObj } = require('./_lib/redis');
 const { clientIp, today, readJson, send } = require('./_lib/util');
 const { manba, isBot } = require('./_lib/manba');
 const { birInsho } = require('./_lib/chuqur');
-const { VORONKALAR, JOY_ASL, joyQiymat, TEG_RE } = require('./_lib/voronka');
+const { VORONKALAR, TUGMALAR, SAVOLLAR, JOY_ASL, joyQiymat, TEG_RE } = require('./_lib/voronka');
 
 const KUN40 = 40 * 86400;
 
@@ -85,6 +86,21 @@ module.exports = async (req, res) => {
     if (body.voronka) {
       if (isBot(req)) return send(res, 200, { ok: true });
       const nom = String(body.voronka);
+      /* «Savollar» bo'limida qaysi savol ochildi */
+      if (body.savol !== undefined) {
+        const ro = Object.prototype.hasOwnProperty.call(SAVOLLAR, nom) ? SAVOLLAR[nom] : null;
+        const i = Number(body.savol);
+        if (!ro || !Number.isInteger(i) || i < 0 || i >= ro.length) return send(res, 400, { error: 'savol' });
+        const svid = String(body.vid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40)
+          || crypto.createHash('sha256').update(clientIp(req)).digest('hex').slice(0, 16);
+        try {
+          const yangi = await redis('SET', 'vseen:' + nom + ':savol' + i + ':' + svid, today(), 'NX', 'EX', KUN40);
+          if (yangi === 'OK') await redis('HINCRBY', 'vor:' + nom + ':savol', String(i), 1);
+          return send(res, 200, { ok: true, counted: yangi === 'OK' });
+        } catch (e) {
+          return send(res, 500, { error: 'redis' });
+        }
+      }
       const qadam = String(body.qadam || '');
       const qadamlar = Object.prototype.hasOwnProperty.call(VORONKALAR, nom) ? VORONKALAR[nom] : null;
       if (!qadamlar || qadamlar.indexOf(qadam) < 0) return send(res, 400, { error: 'voronka' });
@@ -103,6 +119,9 @@ module.exports = async (req, res) => {
           ];
           /* Post bo'yicha: bir odam qaysi postdan birinchi kelgan bo'lsa, o'sha postga yoziladi */
           if (TEG_RE.test(teg)) cmds.push(['HINCRBY', 'vor:' + nom + ':post', qadam + '|' + teg, 1]);
+          /* Birinchi bosgan tugmasi qayerda edi */
+          const tugma = String(body.tugma || '');
+          if (qadam === 'yozdi' && TUGMALAR[nom] && Object.prototype.hasOwnProperty.call(TUGMALAR[nom], tugma)) cmds.push(['HINCRBY', 'vor:' + nom + ':tugma', tugma, 1]);
           await pipeline(cmds);
         }
         return send(res, 200, { ok: true, counted: fresh === 'OK' });

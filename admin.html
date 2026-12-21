@@ -132,6 +132,8 @@
   .joy-ed input:focus { border-color: var(--indigo); }
   .joy-ed .holat { flex-basis: 100%; margin: 0; font-size: 12.5px; }
   .post-t { margin-top: 14px; }
+  .vor-eng { margin: 0 0 12px; padding: 12px 14px; font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.5; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--gold, #9C7A3C); border-radius: 10px; }
+  .manba-t tr.vor-tox td { background: rgba(156, 122, 60, 0.10); }
 
   /* O'qish chuqurligi */
   .cq-izoh { font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.6; color: var(--ink-soft); margin: -6px 0 16px; max-width: 760px; }
@@ -275,7 +277,7 @@
       <h2>IELTS taklif sahifasi <small>jahongirzoxidov.uz/ielts</small></h2>
       <div id="joyBox"></div>
       <div id="vorBox"><div class="empty">Yuklanmoqda…</div></div>
-      <p class="manba-izoh">Postlarni alohida sanash uchun kanal havolasi oxiriga belgi qo'shing: <b>jahongirzoxidov.uz/ielts?tg=p1</b>, keyingi postga <b>?tg=p2</b> (lotin harf, raqam, - va _; 16 belgigacha). Har qadamda bir odam bir marta sanaladi: bir necha postdan kirsa, qadam unga birinchi yetgan paytidagi postga yoziladi. Telegram ichidagi brauzer bu brauzerdan alohida, shuning uchun havolani o'zingiz Telegram'dan ochsangiz, u ham sanaladi. Foiz o'zidan oldingi qadamga nisbatan. «Yozish»ni bosgan odam Telegram'ga o'tadi, lekin xabar yozgan-yozmaganini sayt ko'rmaydi: uni Telegram'da «IELTS» deb yozganlar soni bilan solishtiring. Post ko'rishlari sonini Telegram'ning o'zidan olasiz. Shu brauzerdan kirishlaringiz sanalmaydi.</p>
+      <p class="manba-izoh">Bo'lim ekranning yuqori qismiga chiqqanda «yetdi» deb sanaladi; pastroqdagi bo'limga yetgan odam oldingilaridan ham o'tgan hisoblanadi. Postlarni alohida sanash uchun kanal havolasi oxiriga belgi qo'shing: <b>jahongirzoxidov.uz/ielts?tg=p1</b>, keyingi postga <b>?tg=p2</b> (lotin harf, raqam, - va _; 16 belgigacha). Har qadamda bir odam bir marta sanaladi: bir necha postdan kirsa, qadam unga birinchi yetgan paytidagi postga yoziladi. Telegram ichidagi brauzer bu brauzerdan alohida, shuning uchun havolani o'zingiz Telegram'dan ochsangiz, u ham sanaladi. Foiz o'zidan oldingi qadamga nisbatan. «Yozish»ni bosgan odam Telegram'ga o'tadi, lekin xabar yozgan-yozmaganini sayt ko'rmaydi: uni Telegram'da «IELTS» deb yozganlar soni bilan solishtiring. Post ko'rishlari sonini Telegram'ning o'zidan olasiz. Shu brauzerdan kirishlaringiz sanalmaydi.</p>
     </section>
 
     <section>
@@ -527,9 +529,21 @@
     const manbalar = {};
     Object.keys(v.manba || {}).forEach(k => { const i = k.indexOf('|'); const q = k.slice(0, i), m = k.slice(i + 1); (manbalar[m] = manbalar[m] || {})[q] = v.manba[k]; });
     const mk = Object.keys(manbalar).sort((a, b) => (manbalar[b].kirdi || 0) - (manbalar[a].kirdi || 0));
-    box.innerHTML = '<table class="manba-t"><thead><tr><th>Qadam</th><th class="r">Bugun</th><th class="r">Jami</th><th class="r">Oldingisidan</th><th class="bar"></th></tr></thead><tbody>' +
-      v.qadamlar.map((q, i) => '<tr><td>' + esc(v.nomlar[q] || q) + '</td><td class="r">' + ((v.bugun || {})[q] || 0) + '</td><td class="r"><b>' + n(q) + '</b></td><td class="r">' + (i ? foiz(n(q), n(v.qadamlar[i - 1])) : '') + '</td><td class="bar"><div class="barline"><i style="width:' + (n(q) / bosh * 100).toFixed(1) + '%"></i></div></td></tr>').join('') +
-      '</tbody></table>' +
+    /* «Yozish» bo'limlardan biri emas: uni ochganlarga nisbatan ko'rsatamiz */
+    const oldingi = (q, i) => q === 'yozdi' ? (foiz(n(q), bosh) + ' <small>ochganlardan</small>') : (i ? foiz(n(q), n(v.qadamlar[i - 1])) : '');
+    /* Eng ko'p odam qayerda chiqib ketyapti */
+    const bolim = v.qadamlar.filter(q => q !== 'yozdi');
+    let eng = null;
+    bolim.forEach((q, i) => { if (!i) return; const ket = n(bolim[i - 1]) - n(q); if (ket > 0 && (!eng || ket > eng.ket)) eng = { ket, dan: bolim[i - 1], ga: q, foiz: foiz(ket, n(bolim[i - 1])) }; });
+    const tugmaQator = Object.keys(v.tugmalar || {}).some(t => (v.tugma || {})[t])
+      ? '<p class="manba-izoh">«Yozish» qaysi tugmadan bosildi: ' + Object.keys(v.tugmalar).map(t => esc(v.tugmalar[t]) + ' <b>' + ((v.tugma || {})[t] || 0) + '</b>').join(' · ') + '</p>' : '';
+    const savolQator = (v.savollar || []).some((_, i) => (v.savol || {})[i])
+      ? '<p class="manba-izoh">Ochilgan savollar: ' + v.savollar.map((t, i) => ({ t, k: (v.savol || {})[i] || 0 })).filter(x => x.k).sort((a, b) => b.k - a.k).map(x => esc(x.t) + ' <b>' + x.k + '</b>').join(' · ') + '</p>' : '';
+    const qayerda = q => q === v.qadamlar[0] ? 'birinchi ekranda' : esc(v.nomlar[q] || q) + ' bo\'limida';
+    box.innerHTML = (eng ? '<p class="vor-eng">Eng ko\'p odam <b>' + qayerda(eng.dan) + '</b> to\'xtayapti: keyingi bo\'limga ' + eng.ket + ' kishi (' + eng.foiz + ') yetmadi.</p>' : '') +
+      '<table class="manba-t"><thead><tr><th>Qayergacha yetdi</th><th class="r">Bugun</th><th class="r">Jami</th><th class="r">Oldingisidan</th><th class="bar"></th></tr></thead><tbody>' +
+      v.qadamlar.map((q, i) => '<tr' + (eng && q === eng.dan ? ' class="vor-tox"' : '') + '><td>' + esc(v.nomlar[q] || q) + '</td><td class="r">' + ((v.bugun || {})[q] || 0) + '</td><td class="r"><b>' + n(q) + '</b></td><td class="r">' + oldingi(q, i) + '</td><td class="bar"><div class="barline"><i style="width:' + (n(q) / bosh * 100).toFixed(1) + '%"></i></div></td></tr>').join('') +
+      '</tbody></table>' + tugmaQator + savolQator +
       (mk.length ? '<p class="manba-izoh">Manba bo\'yicha (ochdi / yozishni bosdi): ' + mk.map(m => esc(manbaNom(m, stats.manba && stats.manba.nomlar)) + ' <b>' + (manbalar[m].kirdi || 0) + ' / ' + (manbalar[m].yozdi || 0) + '</b>').join(' · ') + '</p>' : '') +
       postJadval(v);
   }
@@ -540,9 +554,10 @@
     Object.keys(v.post || {}).forEach(k => { const i = k.indexOf('|'); const q = k.slice(0, i), t = k.slice(i + 1); (p[t] = p[t] || {})[q] = v.post[k]; });
     const teglar = Object.keys(p).sort((a, b) => (p[b].kirdi || 0) - (p[a].kirdi || 0));
     if (!teglar.length) return '<p class="manba-izoh">Post bo\'yicha: hali belgili havola (?tg=p1) orqali kirgan yo\'q.</p>';
-    const qisqa = { kirdi: 'Ochdi', yarim: 'Yarmi', narx: 'Narx', oxiri: 'Oxiri', yozdi: 'Yozdi' };
-    return '<table class="manba-t post-t"><thead><tr><th>Post</th>' + v.qadamlar.map(q => '<th class="r">' + esc(qisqa[q] || q) + '</th>').join('') + '<th class="r">Yozdi / ochdi</th></tr></thead><tbody>' +
-      teglar.map(t => '<tr><td><b>' + esc(t) + '</b></td>' + v.qadamlar.map(q => '<td class="r">' + (p[t][q] || 0) + '</td>').join('') +
+    const qisqa = { kirdi: 'Ochdi', keys: 'Keys', narx: 'Narx', oxiri: 'Oxiri', yozdi: 'Yozdi' };
+    const ust = Object.keys(qisqa).filter(q => v.qadamlar.indexOf(q) >= 0);
+    return '<table class="manba-t post-t"><thead><tr><th>Post</th>' + ust.map(q => '<th class="r">' + esc(qisqa[q]) + '</th>').join('') + '<th class="r">Yozdi / ochdi</th></tr></thead><tbody>' +
+      teglar.map(t => '<tr><td><b>' + esc(t) + '</b></td>' + ust.map(q => '<td class="r">' + (p[t][q] || 0) + '</td>').join('') +
         '<td class="r">' + ((p[t].kirdi || 0) ? Math.round((p[t].yozdi || 0) / p[t].kirdi * 100) + '%' : '') + '</td></tr>').join('') +
       '</tbody></table>';
   }
