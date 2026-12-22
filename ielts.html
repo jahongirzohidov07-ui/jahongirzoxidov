@@ -57,6 +57,9 @@ section{padding:44px 0 0}
 .btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
 .btn svg{width:20px;height:20px;flex:none}
 .sub{display:block;margin-top:6px;font:500 13.5px Inter,sans-serif;color:var(--soft)}
+/* Testsiz yozmoqchi bo'lganlar uchun: ko'rinadi, lekin asosiy yo'l (test) bilan raqobat qilmaydi */
+.tg-kichik{display:block;margin-top:10px;font:500 13.5px Inter,sans-serif;color:var(--soft)}
+.tg-kichik a{color:var(--indigo);font-weight:600;text-underline-offset:3px}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:20px}
 /* Guruh darsi (qizil) va shaxsiy dastur (yashil): taqqoslash bir qarashda ko'rinsin */
 .vs{display:grid;gap:14px;margin-top:12px}
@@ -167,6 +170,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
         <span data-joy="hero-matn">8 ta joy bo'sh (10 tadan)</span>
       </div>
       <span class="sub">10 daqiqa, 21 ta grammatika savoli. Natijada taxminiy grammatika darajangiz va xatolaringiz qaysi sababdan ekanini darhol ko'rasiz. Ism va telefon so'ralmaydi.</span>
+      <span class="tg-kichik">Avval savolingiz bo'lsa, <a class="tg-savol" data-tugma="bosh" href="https://t.me/JahongirZokhidov?text=IELTS%20dasturi%20haqida%20savolim%20bor%3A%20" target="_blank" rel="noopener">Telegramda yozing</a></span>
     </div>
   </section>
 
@@ -303,7 +307,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
     <details><summary>Dars online bo'ladimi?</summary><p>Ha, dastur online. Vazifa va feedback har kuni yozma keladi, kerak bo'lgan joyda jonli dars o'tamiz.</p></details>
     <details><summary>Kuniga qancha vaqt kerak?</summary><p>Buni birinchi suhbatda birga belgilaymiz. Reja siz ajrata oladigan vaqtga qarab tuziladi va shu vaqtda bajarib bo'ladigan hajm beriladi.</p></details>
     <details><summary>Darajam B1 dan past bo'lsa-chi?</summary><p>Hozircha bu dasturga faqat B1 va undan yuqori darajadagilar olinadi. Testni baribir ishlang: natija taxminiy grammatika darajangizni ko'rsatadi, qayerdan boshlash kerakligini esa men aytaman.</p></details>
-    <details><summary>Qabul qanday bo'ladi?</summary><p>Bepul testni ishlaysiz va natijani Telegramda menga yuborasiz. Natijaga qarab sizga mos reja qanday bo'lishini aytaman, keyin qaror qilasiz. Testdan oldin savolingiz bo'lsa, <a class="tg-savol" href="https://t.me/JahongirZokhidov" target="_blank" rel="noopener">Telegramda yozing</a>.</p></details>
+    <details><summary>Qabul qanday bo'ladi?</summary><p>Bepul testni ishlaysiz va natijani Telegramda menga yuborasiz. Natijaga qarab sizga mos reja qanday bo'lishini aytaman, keyin qaror qilasiz. Testdan oldin savolingiz bo'lsa, <a class="tg-savol" data-tugma="savol" href="https://t.me/JahongirZokhidov?text=IELTS%20dasturi%20haqida%20savolim%20bor%3A%20" target="_blank" rel="noopener">Telegramda yozing</a>.</p></details>
     <details><summary>Natijalarimni kimdir ko'radimi?</summary><p>Faqat siz va men. Shaxsiy sahifangiz faqat sizga beriladigan yopiq havola orqali ochiladi.</p></details>
     <details><summary>To'g'ri kelmasa-chi?</summary><p>To'lov qilib, birinchi hafta o'qib ko'rasiz. To'g'ri kelmasa, to'lagan pulingizni qaytaraman.</p></details>
   </section>
@@ -445,7 +449,7 @@ details p{color:var(--soft);font-size:16px;padding-right:20px}
   }
   /* Testga o'tish test sahifasida sanaladi (?b= qaysi tugmadan). Bu yerda faqat testsiz Telegramga yozganlar */
   Array.prototype.forEach.call(document.querySelectorAll('.tg-savol'), function (a) {
-    a.addEventListener('click', function () { qadam('yozdi', 'savol'); });
+    a.addEventListener('click', function () { qadam('yozdi', a.getAttribute('data-tugma') || 'savol'); });
   });
   /* «Savollar»: qaysi savol ochildi (odamlarni nima o'ylantiryapti) */
   var ochildi = {};

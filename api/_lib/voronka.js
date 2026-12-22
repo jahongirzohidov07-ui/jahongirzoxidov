@@ -36,7 +36,7 @@ const QADAM_NOMI = {
 const TUGMALAR = {
   ielts: {
     testga: { yuqori: 'yuqoridagi', keys: '«Bitta xato» bo\'limidagi', kimga: '«Kimlar uchun»dagi', oxiri: 'oxiridagi', panel: 'pastki paneldagi' },
-    yozdi: { natija: 'test natijasidan', savol: '«Savollar»dagi havoladan' }
+    yozdi: { natija: 'test natijasidan', bosh: 'birinchi ekrandagi havoladan (testsiz)', savol: '«Savollar»dagi havoladan (testsiz)' }
   }
 };
 
